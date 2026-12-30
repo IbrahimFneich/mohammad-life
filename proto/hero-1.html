@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جبل النور — الغلاف ١</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap">
+<link rel="stylesheet" href="hero-lib.css">
+</head>
+<body>
+<header class="hero" id="hero">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <figure class="ayah" id="ayah"><blockquote>﴿وَدَاعِيًا إِلَى اللَّهِ بِإِذْنِهِ وَسِرَاجًا مُنِيرًا﴾</blockquote><figcaption>الأحزاب ٤٦</figcaption></figure>
+</header>
+<script src="../scenes/holy.js"></script>
+<script src="hero-lib.js"></script>
+<script>
+// ======================= hero 1: جبل النور =======================
+// Mecca, the night of Hira. The mountain is the window. Inside it, from the foot up: Mecca with the Kaaba and the
+// house his light rose from on the night of his birth; the ravine of the Shi'b on one shoulder and the caravan to
+// Sham on the other; the path of lamps up the flank; and at the summit the cave, the Prophet seated in its mouth
+// (scenes/holy.js: veiled, a gold disc behind the head), the light coming down on it.
+const mtn = (u) => .2 + .72 * Math.exp(-((Math.abs(u - .46) / .215) ** 2.8)) + .1 * Math.exp(-(((u - .12) / .08) ** 2)) + .08 * Math.exp(-(((u - .87) / .07) ** 2)) + .012 * Math.sin(u * 60) + .008 * Math.sin(u * 141);
+const PATH = [[.34, .82], [.56, .7], [.38, .58], [.55, .46], [.43, .35], [.5, .27]];
+const cave = (B) => [B.x + B.w * .488, B.y + B.h * .215];
+const SHIB = [.12, .68, .25, .165], QAFILA = [.655, .752, .27, .105], HABASHA = [.255, .43, .17, .125], MIRAJ = [.575, .515, .1, .15]; // [x, y, w, h] as fractions of the box
+const rect = (B, f) => [B.x + f[0] * B.w, B.y + f[1] * B.h, f[2] * B.w, f[3] * B.h];
+
+heroWindow({
+  seed: 11, bloom: [26, 80, 64],
+  shape(g, B) { g.beginPath(); g.moveTo(B.x, B.y1); for (let u = 0; u <= 1.0001; u += .004) g.lineTo(B.x + u * B.w, B.y1 - mtn(u) * B.h); g.lineTo(B.x1, B.y1); g.closePath(); g.fill(); },
+  paint(g, B, R, U) {
+    const { x, y, w, h, x1 } = B, px = x + w * .46, [cx, cy] = cave(B);
+    vgrad(g, x - 60, y - 60, w + 120, h + 120, [[0, [58, 104, 92]], [.22, [34, 74, 68]], [.55, [18, 46, 46]], [.76, [22, 40, 36]], [1, [8, 16, 16]]]);
+    for (let k = 0; k < 24; k++) { // the rock's strata: long dry strokes, two dark for one lit
+      const yy = y + h * (.11 + k * .029), sp = w * (.2 + k * .014), light = k % 3 === 0;
+      brush(g, [[px - sp, yy + 30 * U], [px - sp * .3, yy + 5 * U], [px + sp * .3, yy], [px + sp, yy + 34 * U]], (7 + R() * 10) * U, light ? [84, 138, 118] : [3, 10, 12], light ? .16 : .5, 30 + k, { dry: .9 });
+    }
+    g.save(); g.globalCompositeOperation = 'lighter'; glow(g, cx, cy, 210 * U, [243, 217, 143], .5); g.restore();
+    // the path up
+    g.strokeStyle = 'rgba(243,217,143,.28)'; g.lineWidth = Math.max(1, 2 * U); g.lineJoin = 'round'; g.setLineDash([5 * U, 7 * U]); g.beginPath();
+    PATH.forEach(([fx, fy], i) => (i ? g.lineTo(x + fx * w, y + fy * h) : g.moveTo(x + fx * w, y + fy * h))); g.stroke(); g.setLineDash([]);
+    // the mouth of the cave
+    g.fillStyle = '#020405'; g.beginPath(); g.moveTo(cx - 44 * U, cy + 34 * U); g.bezierCurveTo(cx - 50 * U, cy - 22 * U, cx - 18 * U, cy - 50 * U, cx + 4 * U, cy - 47 * U); g.bezierCurveTo(cx + 36 * U, cy - 40 * U, cx + 50 * U, cy - 6 * U, cx + 44 * U, cy + 34 * U); g.closePath(); g.fill();
+    // Mecca at the foot
+    g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x + w * .55, y + h * .92, w * .6, [255, 196, 120], .75, h * .12); g.restore();
+    ridge(g, x, x1, y + h * .875, 10 * U, [7, 17, 18], R);
+    houses(g, x + w * .02, y + h * .955, w * .96, 34, R, U);
+    g.fillStyle = '#3a3426'; g.fillRect(x + w * .285, y + h * .955 - 22 * U, 30 * U, 22 * U); g.fillStyle = 'rgba(255,226,170,.95)'; g.fillRect(x + w * .285 + 12 * U, y + h * .955 - 14 * U, 6 * U, 14 * U); // the house of his birth, its door lit
+    for (let i = 0; i < 9; i++) palm(g, x + w * (.04 + R() * .92), y + h * .962, (22 + R() * 20) * U, [6, 12, 12], (R() - .5) * .12);
+    g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x + w * .66, y + h * .92, 90 * U, [255, 214, 150], .5); g.restore();
+    kaabaPlain(g, x + w * .64, y + h * .972, 70 * U);
+    g.fillStyle = '#040909'; g.fillRect(x - 60, y + h * .97, w + 120, h * .1);
+  },
+  scenes(B, U, vig) {
+    // the Shi'b of Abu Talib: a ravine between two rock walls, three tents, one fire kept through the night
+    const [sx, sy, sw, sh] = rect(B, SHIB);
+    vig(sx, sy, sw, sh, (g, x, y, w, h, r) => {
+      vgrad(g, x, y, w, h, [[0, [8, 18, 28]], [.55, [22, 36, 42]], [1, [12, 14, 14]]]); stars(g, x, y, w, h * .4, 14, r, .9);
+      g.fillStyle = '#04090b';
+      g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + h * .1); g.quadraticCurveTo(x + w * .26, y + h * .3, x + w * .32, y + h); g.fill();
+      g.beginPath(); g.moveTo(x + w, y + h); g.lineTo(x + w, y + h * .05); g.quadraticCurveTo(x + w * .72, y + h * .32, x + w * .66, y + h); g.fill();
+      g.fillStyle = '#0a1012'; g.fillRect(x, y + h * .86, w, h * .14);
+      [[.4, .2, '#3a2c1e'], [.53, .26, '#4a3826'], [.63, .18, '#33261a']].forEach(([fx, s, col]) => { const tx = x + w * fx, ty = y + h * .88, tw = w * s * .5, th = h * s * 1.5; g.fillStyle = col; g.beginPath(); g.moveTo(tx - tw, ty); g.lineTo(tx, ty - th); g.lineTo(tx + tw, ty); g.fill(); g.fillStyle = '#120c08'; g.beginPath(); g.moveTo(tx - tw * .16, ty); g.lineTo(tx, ty - th * .5); g.lineTo(tx + tw * .16, ty); g.fill(); });
+    }, (g, t) => { const fx = sx + sw * .47, fy = sy + sh * .9, k = .72 + .28 * Math.sin(t * 7) * Math.sin(t * 3.1); g.save(); g.globalCompositeOperation = 'lighter'; glow(g, fx, fy, 30 * U * k, [255, 170, 90], .8); glow(g, fx, fy, 5 * U, [255, 232, 186], 1); g.restore(); }, .3);
+    // the caravan to Sham: the camels of Quraysh at dusk, and the cloud that went with him
+    const [qx, qy, qw, qh] = rect(B, QAFILA);
+    vig(qx, qy, qw, qh, (g, x, y, w, h, r) => { vgrad(g, x, y, w, h, [[0, [40, 62, 70]], [.45, [176, 128, 92]], [.7, [236, 180, 116]], [.78, [84, 60, 40]], [1, [34, 24, 18]]]); ridge(g, x, x + w, y + h * .74, 4 * U, [70, 50, 40], r); },
+      (g, t) => { for (let i = 0; i < 4; i++) { const u = (t * .014 + i / 4) % 1, px = qx + qw * (1.05 - 1.1 * u), s = qh * .5; g.globalAlpha = Math.min(1, 5 * u, 5 * (1 - u)); camel(g, px, qy + qh * .94, s, 'rgb(20,14,12)', -1, t * 3 + i * 1.3); if (i === 0) glow(g, px - s * .1, qy + qh * .16, s * .8, [246, 240, 228], .8, s * .26); } g.globalAlpha = 1; }, .3);
+    // the sea to Abyssinia: two boats under the moon
+    const [hx, hy, hw, hh] = rect(B, HABASHA);
+    vig(hx, hy, hw, hh, (g, x, y, w, h, r) => { vgrad(g, x, y, w, h, [[0, [10, 22, 36]], [.5, [26, 52, 66]], [.56, [16, 50, 58]], [1, [6, 22, 28]]]); stars(g, x, y, w, h * .45, 16, r, .9); g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x + w * .74, y + h * .22, w * .2, [240, 236, 214], .8); glow(g, x + w * .74, y + h * .22, w * .045, [255, 252, 240], 1); glow(g, x + w * .74, y + h * .74, w * .3, [200, 220, 210], .35, h * .2); g.restore(); },
+      (g, t) => { [[.62, 1, 0], [.3, .74, 1.7]].forEach(([fx, sc, ph]) => { const s = hw * .2 * sc, bx = hx + hw * (fx - .05 * Math.sin(t * .12 + ph)), by = hy + hh * (.66 + .05 * sc) + Math.sin(t * 1.1 + ph) * 1.2 * U, tilt = Math.sin(t * 1.1 + ph + 1) * .05;
+        g.save(); g.translate(bx, by); g.rotate(tilt); g.fillStyle = '#0a0c0c'; g.beginPath(); g.moveTo(-s, -s * .16); g.quadraticCurveTo(0, s * .34, s, -s * .16); g.lineTo(s * .7, s * .02); g.lineTo(-s * .7, s * .02); g.closePath(); g.fill();
+        g.fillRect(-s * .03, -s * 1.25, s * .06, s * 1.15); g.fillStyle = 'rgba(232,224,204,.92)'; g.beginPath(); g.moveTo(s * .06, -s * 1.2); g.quadraticCurveTo(s * .75, -s * .7, s * .08, -s * .24); g.closePath(); g.fill(); g.restore(); }); }, .3);
+    // the night journey: from the Sacred Mosque a thread of light goes up; no mount and no figure is drawn
+    const [mx, my, mw, mh] = rect(B, MIRAJ), thread = [[mx + mw * .3, my + mh * .84], [mx + mw * .62, my + mh * .6], [mx + mw * .36, my + mh * .36], [mx + mw * .56, my + mh * .1]];
+    vig(mx, my, mw, mh, (g, x, y, w, h, r) => { vgrad(g, x, y, w, h, [[0, [34, 70, 96]], [.5, [14, 36, 56]], [1, [6, 14, 20]]]); stars(g, x, y, w, h * .8, 26, r, 1); g.fillStyle = '#05090a'; g.fillRect(x, y + h * .86, w, h * .14); kaabaPlain(g, x + w * .3, y + h * .9, 11 * U); },
+      (g, t) => { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i <= 40; i++) { const u = i / 40, p = crPt(thread, u * 3), tw = .55 + .45 * Math.sin(t * 2.4 - u * 9); glow(g, p[0], p[1], (2 + 3 * u) * U, [255, 240, 205], .3 * tw); } const top = thread[3]; glow(g, top[0], top[1], 13 * U, [255, 250, 235], .8 + .2 * Math.sin(t * 1.3)); glow(g, top[0], top[1], 3 * U, [255, 255, 255], 1); g.restore(); }, .2);
+  },
+  live(g, B, U, t) {
+    const { x, y, w, h } = B, [cx, cy] = cave(B);
+    // the light that came down on the cave, inside the mountain too
+    beam(g, cx, y - 20, cy, 12 * U, 56 * U, .2 + .06 * Math.sin(t * .5));
+    // a lamp at every turn of the path
+    g.save(); g.globalCompositeOperation = 'lighter';
+    PATH.forEach(([fx, fy], i) => { const k = .75 + .25 * Math.sin(t * 1.7 + i * 2.1); glow(g, x + fx * w, y + fy * h, 22 * U * k, [255, 205, 130], .7 * k); glow(g, x + fx * w, y + fy * h, 4 * U, [255, 240, 210], 1); });
+    // the night of his birth: a light rises from the house and stands over Mecca
+    const bx = x + w * .285 + 15 * U, by = y + h * .955 - 22 * U, pulse = .6 + .4 * Math.sin(t * .6);
+    glow(g, bx, by - h * .17, 15 * U * pulse, [255, 244, 214], .85); glow(g, bx, by - h * .17, 3 * U, [255, 255, 255], 1);
+    g.restore();
+    beam(g, bx, by - h * .17, by, 1.2 * U, 7 * U, .5 * pulse);
+    // the Prophet, seated in the mouth of the cave
+    holy(g, { who: 'prophet', pose: 'sit', x: cx, y: cy + 32 * U, h: 70 * U, t, amb: .34 });
+    // the doves of the Haram, round the Kaaba
+    for (let i = 0; i < 6; i++) { const a = t * .32 + i * 1.05, rr = w * (.075 + .02 * (i % 3)); dove(g, x + w * .67 + Math.cos(a) * rr, y + h * (.875 + .006 * (i % 4)) + Math.sin(a) * h * .018, (7 + i % 3 * 2) * U, (t * 2.2 + i * .23) % 1, [242, 237, 225], .9, Math.sin(a) > 0 ? -1 : 1); }
+  },
+  under(g, B, U, t) { const [cx, cy] = cave(B); beam(g, cx, B.port ? B.y - B.h * .5 : -20, cy, 12 * U, 62 * U, .3 + .07 * Math.sin(t * .5)); },
+  over(g, B, U, t, W, H) {
+    const [cx] = cave(B);
+    motes(g, cx - 90 * U, B.y - 20, 180 * U, B.h * .3, 26, t, 3);
+    twinkle(g, 0, 0, W, H * .7, 22, t, 5);
+    const k = (t / 11) % 1; // a star falls, now and then
+    if (k < .09) { const u = k / .09, sx = B.x + B.w * (.1 + .12 * u), sy = B.y + B.h * (.06 + .1 * u), a = Math.sin(Math.PI * u); g.save(); g.globalCompositeOperation = 'lighter'; const q = g.createLinearGradient(sx, sy, sx - 70 * U, sy - 58 * U); q.addColorStop(0, `rgba(255,246,222,${a})`); q.addColorStop(1, 'rgba(255,246,222,0)'); g.strokeStyle = q; g.lineWidth = 1.6 * U; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx - 70 * U, sy - 58 * U); g.stroke(); glow(g, sx, sy, 5 * U, [255, 250, 235], a); g.restore(); }
+  },
+});
+</script>
+</body>
+</html>

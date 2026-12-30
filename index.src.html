@@ -64,6 +64,11 @@
   <p class="menu-k">سيرة رسول الله محمد صلى الله عليه وآله</p>
   <ol class="menu-list" id="menu-list"></ol>
 </dialog>
+<dialog class="menu notes" id="notes" aria-labelledby="notes-t">
+  <form method="dialog"><button class="menu-x">إغلاق</button></form>
+  <h2 id="notes-t"></h2>
+  <div class="notes-body" id="notes-body"></div>
+</dialog>
 
 <main dir="rtl" lang="ar">
 
@@ -539,6 +544,7 @@
       <li><b>بحار الأنوار</b><span>العلّامة المجلسي (ت ١١١٠ هـ)، في مشهد الخندق عن الكراجكي</span></li>
     </ul>
     <p class="note">نصوص القرآن الكريم بالرسم الإملائي. وكلّ نصّ منسوب إلى نهج البلاغة رُوجع على طبعة صبحي الصالح، والنصوص الجديدة في هذه الصفحة طوبقت حرفاً حرفاً على صفحاتها في مكتبة مدرسة الفقاهة (lib.eshia.ir)، بعد توحيد الرسم وحذف الحركات وصيغ الصلاة والتسليم؛ والمشاهد المأخوذة من سيرة عليّ عليه السلام رُوجعت نصوصها هناك على كتبها. الصفحة عمل محبّةٍ غير رسميّ. لا يُرسم فيها وجهُ أحد: النبيّ صلى الله عليه وآله وأهل الكساء عليهم السلام بحجابٍ أبيض على الوجه وقرصٍ ذهبيّ خلف الرأس، على عادة المنمنمات، وسائر الناس ظلالٌ بلا ملامح.</p>
+    <button class="ver" id="ver" type="button" aria-haspopup="dialog"></button>
   </div>
 </footer>
 
@@ -586,5 +592,6 @@
 <script src="app.js"></script>
 <script src="scenes/play.js"></script>
 <script src="scenes/walk.js"></script>
+<script src="scenes/notes.js"></script>
 </body>
 </html>
