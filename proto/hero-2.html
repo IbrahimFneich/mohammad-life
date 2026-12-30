@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طريق الهجرة — الغلاف ٢</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap">
+<link rel="stylesheet" href="hero-lib.css">
+</head>
+<body>
+<header class="hero" id="hero">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <figure class="ayah" id="ayah"><blockquote>﴿وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِلْعَالَمِينَ﴾</blockquote><figcaption>الأنبياء ١٠٧</figcaption></figure>
+</header>
+<script src="../scenes/holy.js"></script>
+<script src="hero-lib.js"></script>
+<script>
+// ======================= hero 2: طريق الهجرة =======================
+// The road is the window: it starts in the night of Mecca (near, right) and climbs to the dawn over Quba (far, left).
+// Along it: the house where Ali slept in his bed under the green cloak while the swords waited outside; the cave of
+// Thawr, the web across its mouth and the dove at its foot, the trackers' torches turning back; the two camels on the
+// road, the Prophet riding (scenes/holy.js: veiled, a gold disc) behind his guide; and at its end a disc of dawn,
+// the palms of Quba, its first mosque, the people waiting.
+const ROAD = [[.98, .9, .3], [.6, .9, .27], [.22, .75, .21], [.36, .53, .15], [.66, .43, .105], [.52, .27, .08], [.3, .2, .06]]; // [x, y, width] in box fractions
+function roadPt(B, u) { // → [x, y, half-width, normal x, normal y, heading x]
+  const P = ROAD.map(([fx, fy]) => [B.x + fx * B.w, B.y + fy * B.h]), n = P.length - 1, k = c01(u) * n, p = crPt(P, k), q = crPt(P, Math.min(n, k + .02)), r0 = crPt(P, Math.max(0, k - .02));
+  const dx = q[0] - r0[0], dy = q[1] - r0[1], l = Math.hypot(dx, dy) || 1, i = Math.min(n - 1, Math.floor(k)), f = k - i;
+  return [p[0], p[1], mix(ROAD[i][2], ROAD[i + 1][2], f) * B.h / 2, -dy / l, dx / l, dx];
+}
+const DISC = (B) => [B.x + B.w * .25, B.y + B.h * .165, B.h * .165];
+const thawr = (B) => { const [tx, ty, thw] = roadPt(B, .235); return { rx: tx + thw * .1, ry: ty - thw * .2, thw, mx: tx + thw * .05, my: ty + thw * .02, mr: thw * .34 }; };
+
+heroWindow({
+  seed: 17, angle: -.5, bloom: [80, 70, 40],
+  shape(g, B) {
+    const L = [], Rr = []; for (let u = 0; u <= 1.0001; u += .01) { const [px, py, hw, nx, ny] = roadPt(B, u); L.push([px + nx * hw, py + ny * hw]); Rr.push([px - nx * hw, py - ny * hw]); }
+    g.beginPath(); L.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); Rr.reverse().forEach(([a, b]) => g.lineTo(a, b)); g.closePath(); g.fill();
+    const [dx, dy, dr] = DISC(B); g.beginPath(); g.arc(dx, dy, dr, 0, TAU); g.fill();
+  },
+  paint(g, B, R, U) {
+    const { x, y, w, h } = B, [dx, dy, dr] = DISC(B);
+    vgrad(g, x - 80, y - 80, w + 160, h + 160, [[0, [255, 230, 170]], [.2, [246, 190, 120]], [.33, [204, 128, 100]], [.46, [112, 78, 98]], [.6, [40, 60, 74]], [.8, [14, 38, 42]], [1, [6, 18, 20]]]);
+    stars(g, x, y + h * .56, w, h * .4, 90, R, .9);
+    // the road's own grain: long dry strokes down its length
+    for (let j = 0; j < 9; j++) { const pts = []; for (let u = .02; u <= .98; u += .12) { const [px, py, hw, nx, ny] = roadPt(B, u); pts.push([px + nx * hw * (j / 4 - 1) * .8, py + ny * hw * (j / 4 - 1) * .8]); } brush(g, pts, 9 * U, j % 2 ? [255, 236, 200] : [20, 16, 20], j % 2 ? .1 : .16, 60 + j, { dry: .8, taper: false }); }
+    // the dawn disc: the sun behind the palms of Quba, its first mosque, the people waiting for him
+    g.save(); g.beginPath(); g.arc(dx, dy, dr * 1.25, 0, TAU); g.clip();
+    vgrad(g, dx - dr * 1.3, dy - dr * 1.3, dr * 2.6, dr * 2.6, [[0, [150, 176, 166]], [.4, [250, 214, 150]], [.6, [255, 238, 196]], [.64, [150, 104, 60]], [1, [70, 46, 30]]]);
+    g.globalCompositeOperation = 'lighter'; glow(g, dx + dr * .1, dy + dr * .28, dr * 1.05, [255, 244, 210], .8); g.globalCompositeOperation = 'source-over';
+    const gy = dy + dr * .36; g.fillStyle = '#3a2618'; g.fillRect(dx - dr * .55, gy - dr * .26, dr * .8, dr * .26);
+    g.fillStyle = 'rgba(255,226,170,.9)'; g.beginPath(); g.moveTo(dx - dr * .22, gy); g.lineTo(dx - dr * .22, gy - dr * .14); g.quadraticCurveTo(dx - dr * .15, gy - dr * .22, dx - dr * .08, gy - dr * .14); g.lineTo(dx - dr * .08, gy); g.fill();
+    for (let i = 0; i < 8; i++) palm(g, dx - dr * 1.05 + i * dr * .3 + R() * 6, gy + R() * 4, dr * (.42 + R() * .3), [46, 28, 18], (R() - .5) * .12);
+    for (let i = 0; i < 7; i++) person(g, dx + dr * (.3 + i * .09), gy + dr * (.05 + .03 * (i % 2)), dr * (.2 + .03 * (i % 3)), i % 2 ? 'rgb(40,26,18)' : 'rgb(64,42,26)');
+    g.restore();
+    // footprints along the road
+    for (let u = .27; u < .92; u += .012) { const [px, py, hw, nx, ny] = roadPt(B, u), sd = (Math.round(u / .012) % 2 ? 1 : -1) * .1; g.fillStyle = `rgba(10,12,16,${(.5 - u * .3).toFixed(2)})`; g.beginPath(); g.ellipse(px + nx * hw * sd, py + ny * hw * sd, hw * .035 + 1, hw * .02 + .6, 0, 0, TAU); g.fill(); }
+    // Thawr: the rock, its cave, the web across the mouth, the dove at its foot
+    const { rx, ry, thw, mx, my, mr } = thawr(B);
+    g.fillStyle = '#060d0f'; g.beginPath(); g.moveTo(rx - thw * 1.2, ry + thw * .5); g.quadraticCurveTo(rx - thw * .9, ry - thw * .5, rx - thw * .2, ry - thw * .72); g.quadraticCurveTo(rx + thw * .5, ry - thw * .8, rx + thw * 1.1, ry + thw * .5); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(120,150,150,.16)'; g.lineWidth = Math.max(1, U); for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(rx - thw * (.9 - k * .1), ry + thw * (.3 - k * .16)); g.quadraticCurveTo(rx, ry - thw * (.1 + k * .14), rx + thw * (.85 - k * .12), ry + thw * (.34 - k * .16)); g.stroke(); }
+    g.fillStyle = '#000'; g.beginPath(); g.moveTo(mx - mr, my + mr * .7); g.bezierCurveTo(mx - mr * 1.1, my - mr * .5, mx - mr * .4, my - mr, mx, my - mr * .95); g.bezierCurveTo(mx + mr * .7, my - mr * .9, mx + mr * 1.1, my - mr * .2, mx + mr, my + mr * .7); g.closePath(); g.fill();
+    g.save(); g.clip(); g.strokeStyle = 'rgba(242,237,225,.7)'; g.lineWidth = Math.max(.6, U * .8);
+    for (let k = 0; k < 11; k++) { const a = -Math.PI + k / 10 * Math.PI; g.beginPath(); g.moveTo(mx, my + mr * .1); g.lineTo(mx + Math.cos(a) * mr * 1.4, my + mr * .1 + Math.sin(a) * mr * 1.4); g.stroke(); }
+    for (let q = 1; q < 6; q++) { g.beginPath(); for (let k = 0; k <= 10; k++) { const a = -Math.PI + k / 10 * Math.PI, rr = mr * q * .22 * (1 + .06 * (k % 2)); g.lineTo(mx + Math.cos(a) * rr, my + mr * .1 + Math.sin(a) * rr); } g.stroke(); }
+    g.restore();
+    dove(g, mx + mr * .95, my + mr * .58, Math.max(9, 15 * U), .12, [242, 237, 225], .95, 1);
+  },
+  scenes(B, U, vig) {
+    // the night of the bed: Ali asleep in his place under the green cloak, the men of Quraysh outside with drawn swords
+    const [hx, hy, hhw] = roadPt(B, .075), vw = hhw * 2.15, vh = vw * .36, vx = hx - vw * .5, vy = hy - vh * .62, u = vw / 244;
+    vig(vx, vy, vw, vh, (g, x, y, w, h, r) => mabit(g, x, y, w, h, u, r), (g, t) => mabitLive(g, vx, vy, vw, vh, u, t), .3);
+  },
+  live(g, B, U, t) {
+    const { x, y, w, h } = B, [dx, dy, dr] = DISC(B), { rx, ry, thw, mx, my, mr } = thawr(B);
+    twinkle(g, x, y + h * .6, w, h * .38, 16, t, 7);
+    // the sun, breathing behind the palms
+    g.save(); g.globalCompositeOperation = 'lighter'; glow(g, dx + dr * .1, dy + dr * .28, dr * (.7 + .1 * Math.sin(t * .6)), [255, 244, 210], .28 + .1 * Math.sin(t * .6));
+    // a glint runs along the web
+    const a = -Math.PI + ((t * .22) % 1) * Math.PI, gr = mr * (.5 + .4 * Math.sin(t * .9)); glow(g, mx + Math.cos(a) * gr, my + mr * .1 + Math.sin(a) * gr, 5 * U, [255, 252, 240], .8);
+    g.restore();
+    // the trackers come to the mouth of the cave with their torches, and turn back
+    const back = .5 + .5 * Math.cos(t * .26);
+    for (let i = 0; i < 3; i++) { const px = rx + thw * (.72 + i * .17 + .42 * back), py = ry + thw * (.62 + .08 * (i % 2)), ph = thw * .5; person(g, px, py, ph, 'rgb(8,9,10)'); g.save(); g.globalCompositeOperation = 'lighter'; const k = .7 + .3 * Math.sin(t * 9 + i * 2); glow(g, px + ph * .2, py - ph * 1.05, ph * .42 * k, [255, 170, 90], .85); glow(g, px + ph * .2, py - ph * 1.05, ph * .08, [255, 236, 190], 1); g.restore(); }
+    // the two camels on the road: the guide ahead, the Prophet behind him on al-Qaswa
+    const go = (t / 50) % 1;
+    [[.058, 'rgb(22,16,16)', false], [0, 'rgb(206,196,176)', true]].forEach(([lead, col, his]) => {
+      const u = .29 + .58 * go + lead, [px, py, hw, , , hd] = roadPt(B, u), s = hw * (his ? .74 : .64), gy = py + hw * .5, dir = hd < 0 ? -1 : 1;
+      const al = Math.min(1, 14 * go, 14 * (1 - go)); // glow() leaves globalAlpha at 1, so the fade is set again after it
+      if (his) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, px, gy - s * .7, s * 1.6, [255, 214, 150], .3 * al); g.restore(); }
+      g.globalAlpha = al; camel(g, px, gy, s, col, dir, t * 3.2 + lead * 30);
+      if (his) { g.globalAlpha = 1; holy(g, { who: 'prophet', pose: 'sit', x: px + s * .02 * dir, y: gy - s * .98, h: s * .92, t, amb: .55, alpha: al }); }
+      else person(g, px - s * .02 * dir, gy - s * .96, s * .62, col);
+      g.globalAlpha = 1;
+    });
+  },
+  under(g, B, U, t) {
+    const [dx, dy, dr] = DISC(B); g.save(); g.globalCompositeOperation = 'lighter';
+    glow(g, dx, dy, dr * (2.5 + .15 * Math.sin(t * .5)), [243, 200, 120], .3);
+    for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + t * .025, r0 = dr * 1.05, r1 = dr * (2.2 + .5 * hash(k, 2)), wd = .045; g.fillStyle = `rgba(243,210,140,${(.05 + .03 * Math.sin(t * .8 + k)).toFixed(3)})`; g.beginPath(); g.moveTo(dx + Math.cos(a - wd) * r0, dy + Math.sin(a - wd) * r0); g.lineTo(dx + Math.cos(a) * r1, dy + Math.sin(a) * r1); g.lineTo(dx + Math.cos(a + wd) * r0, dy + Math.sin(a + wd) * r0); g.fill(); }
+    g.restore();
+  },
+  over(g, B, U, t) {
+    const [dx, dy, dr] = DISC(B);
+    for (let i = 0; i < 6; i++) { const u = (t * .03 + i * .17) % 1; dove(g, dx + dr * (2.6 - 3.6 * u) + Math.sin(t + i) * 4, dy - dr * (.2 + .5 * Math.sin(Math.PI * u)) + i * dr * .12, Math.max(6, (8 + i % 2 * 3) * U), (t * 2.2 + i * .27) % 1, [242, 237, 225], .85 * Math.sin(Math.PI * u), -1); }
+    motes(g, B.x, B.y + B.h * .2, B.w, B.h * .6, 30, t, 9, .7);
+  },
+});
+</script>
+</body>
+</html>

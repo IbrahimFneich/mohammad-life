@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القبّة الخضراء — الغلاف ٣</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap">
+<link rel="stylesheet" href="hero-lib.css">
+</head>
+<body>
+<header class="hero" id="hero">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <figure class="ayah" id="ayah"><blockquote>﴿وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ﴾</blockquote><figcaption>القلم ٤</figcaption></figure>
+</header>
+<script src="../scenes/holy.js"></script>
+<script src="hero-lib.js"></script>
+<script>
+// ======================= hero 3: القبّة الخضراء =======================
+// Medina. His mosque as it stands today (the green dome over his grave, two of its minarets, the court wall) is the
+// window. The years of Medina run through the seven arches of the wall, right to left: the building of the mosque,
+// the brotherhood, the turning of the qibla, the pulpit, the five of the Mubahala, Ghadir, and the place left empty.
+// The Prophet and his family are drawn only by scenes/holy.js (veiled, a gold disc); everyone else is faceless.
+const N = 7;
+const arch = (B, i) => { const aw = B.w * .105, top = B.y + B.h * .745, bot = B.y + B.h * .985; return { ax: B.x + B.w * (.05 + .92 * (i + .5) / N), aw, top, bot, x0: B.x + B.w * (.05 + .92 * (i + .5) / N) - aw / 2, ah: bot - top, a: aw / 62 }; };
+function archPath(g, A) { const { ax, aw, top, bot } = A; g.beginPath(); g.moveTo(ax - aw / 2, bot); g.lineTo(ax - aw / 2, top + aw * .6); g.quadraticCurveTo(ax - aw / 2, top + aw * .05, ax, top); g.quadraticCurveTo(ax + aw / 2, top + aw * .05, ax + aw / 2, top + aw * .6); g.lineTo(ax + aw / 2, bot); g.closePath(); }
+// a man at prayer, side on, facing left; k 0 standing → 1 bowing
+function bower(g, x, y, h, k, col) {
+  const th = -Math.PI / 2 - k * 1.2, hx = x, hy = y - h * .5, sx = hx + Math.cos(th) * h * .36, sy = hy + Math.sin(th) * h * .36;
+  g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round'; g.lineWidth = h * .17; g.beginPath(); g.moveTo(x, y - h * .06); g.lineTo(hx, hy); g.lineTo(sx, sy); g.stroke();
+  g.beginPath(); g.arc(sx + Math.cos(th) * h * .11, sy + Math.sin(th) * h * .11, h * .08, 0, TAU); g.fill();
+}
+const SKY = [ // each arch its own hour, right (first) to left (last)
+  [[0, [10, 24, 34]], [.7, [26, 46, 52]], [1, [14, 18, 18]]],
+  [[0, [236, 206, 150]], [.5, [252, 232, 186]], [.72, [214, 170, 110]], [1, [150, 104, 60]]],
+  [[0, [170, 196, 180]], [.55, [246, 224, 176]], [.75, [196, 150, 96]], [1, [120, 84, 52]]],
+  [[0, [255, 226, 166]], [.55, [215, 154, 84]], [1, [90, 59, 34]]],
+  [[0, [44, 74, 94]], [.6, [170, 140, 110]], [.8, [110, 84, 60]], [1, [60, 44, 30]]],
+  [[0, [255, 226, 166]], [.55, [215, 154, 84]], [1, [90, 59, 34]]],
+  [[0, [150, 180, 170]], [.55, [250, 214, 150]], [.75, [170, 120, 70]], [1, [100, 70, 42]]],
+];
+const BROWN = 'rgb(38,26,16)', UMBER = 'rgb(70,48,28)';
+// what stands still in each arch
+const STILL = [
+  (g, A, U) => { const { ax, aw, top, bot, a } = A; g.strokeStyle = 'rgba(243,217,143,.55)'; g.lineWidth = Math.max(1, 1.4 * a); g.beginPath(); g.moveTo(ax - aw * .26, bot); g.lineTo(ax - aw * .26, top + aw * .75); g.quadraticCurveTo(ax, top + aw * .28, ax + aw * .26, top + aw * .75); g.lineTo(ax + aw * .26, bot); g.stroke(); // the niche, empty
+    g.fillStyle = '#2f6e52'; g.beginPath(); g.ellipse(ax, bot - 5 * a, 15 * a, 5 * a, 0, 0, TAU); g.fill(); g.fillStyle = '#f2ede1'; g.beginPath(); g.ellipse(ax, bot - 10 * a, 7 * a, 4 * a, 0, 0, TAU); g.fill(); }, // his cloak folded, his turban on it
+  (g, A) => { const { ax, bot, a, aw } = A; ['#5e3b20', '#6e4626', '#4a2e18', '#7a5230'].forEach((col, k) => { g.fillStyle = col; g.beginPath(); g.ellipse(ax, bot - 6 * a - k * 5 * a, (17 - k * 3) * a, 3.6 * a, 0, 0, TAU); g.fill(); }); // the pulpit of saddles
+    for (let i = 0; i < 9; i++) person(g, ax - aw * .44 + i * aw * .11, bot + 2 * a, (11 + (i % 3) * 2) * a, i % 2 ? BROWN : UMBER, true); },
+  (g, A) => { const { x0, aw, bot } = A; g.fillStyle = 'rgba(120,84,48,.5)'; g.fillRect(x0, bot - 4 * A.a, aw, 4 * A.a); },
+  (g, A) => { const { ax, aw, bot, a } = A; g.fillStyle = '#3b2a1a'; [[-.02, 9], [.14, 18], [.3, 27]].forEach(([fx, hh]) => g.fillRect(ax + aw * fx - aw * .08, bot - hh * a, aw * .17, hh * a)); // the pulpit: three steps
+    for (let i = 0; i < 4; i++) person(g, ax - aw * (.4 - i * .1), bot + a, 14 * a, i % 2 ? BROWN : UMBER, true); },
+  (g, A) => { const { x0, aw, bot, a } = A; g.fillStyle = 'rgba(47,110,82,.75)'; g.fillRect(x0, bot - 4 * a, aw, 4 * a); },
+  (g, A) => { const { ax, aw, bot, a } = A; [[-.3, BROWN], [-.14, UMBER], [.14, BROWN], [.3, UMBER]].forEach(([fx, col]) => person(g, ax + aw * fx, bot, 34 * a, col)); // two pairs, hand in hand
+    g.strokeStyle = 'rgba(242,237,225,.8)'; g.lineWidth = Math.max(1, 2 * a); g.lineCap = 'round'; [-.22, .22].forEach((fx) => { g.beginPath(); g.moveTo(ax + aw * (fx - .05), bot - 19 * a); g.lineTo(ax + aw * (fx + .05), bot - 19 * a); g.stroke(); }); },
+  (g, A, U, R) => { const { x0, ax, aw, bot, a } = A; for (let r = 0; r < 5; r++) for (let c = 0; c < 4 - Math.floor(r / 2); c++) { g.fillStyle = (r + c) % 2 ? '#8c6a44' : '#7a5a38'; g.fillRect(x0 + aw * .06 + c * 9.5 * a + (r % 2) * 4 * a, bot - (r + 1) * 6.4 * a, 8.6 * a, 5.6 * a); } // the wall going up, brick by brick
+    palm(g, ax + aw * .3, bot, 62 * a, [52, 34, 20], -.03); },
+];
+// what moves in each arch
+const MOVES = [
+  (g, A, U, t) => { const { ax, top, aw, a } = A, k = .45 + .3 * Math.sin(t * .5) + .12 * Math.sin(t * 7.3) * Math.sin(t * 2.1); g.strokeStyle = 'rgba(243,217,143,.6)'; g.lineWidth = Math.max(.6, a); g.beginPath(); g.moveTo(ax, top + 2 * a); g.lineTo(ax, top + aw * .62); g.stroke(); g.save(); g.globalCompositeOperation = 'lighter'; glow(g, ax, top + aw * .7, aw * .5 * k, [255, 226, 170], .9 * k); glow(g, ax, top + aw * .7, 2.4 * a, [255, 250, 232], 1); g.restore(); },
+  (g, A, U, t) => { const { ax, bot, a } = A, up = .5 + .5 * Math.sin(t * .7), py = bot - 24 * a; // he takes Ali's hand and raises it, and lowers it, slowly
+    holy(g, { who: 'prophet', pose: 'stand', x: ax + 7.5 * a, y: py, h: 42 * a, t, amb: 1, arms: [[-.2, mix(-.62, -1.08, up)]] }, .5);
+    holy(g, { who: 'ali', pose: 'stand', x: ax - 7.5 * a, y: py, h: 41 * a, t, amb: 1, arms: [[.2, mix(-.62, -1.08, up)]] }, .5); },
+  (g, A, U, t) => { const { ax, aw, bot, a } = A, y = bot - 3 * a; // the five of the Mubahala
+    holy(g, { who: 'fatima', pose: 'stand', x: ax - aw * .27, y, h: 42 * a, t, amb: .95, seed: 2 }, .4);
+    holy(g, { who: 'ali', pose: 'stand', x: ax + aw * .27, y, h: 44 * a, t, amb: .95, seed: 1 }, .4);
+    holy(g, { who: 'prophet', pose: 'stand', x: ax, y: y - 2 * a, h: 46 * a, t, amb: .95 }, .5);
+    holy(g, { who: 'hasan', pose: 'stand', x: ax + aw * .13, y: y + 2 * a, h: 27 * a, t, amb: .95, child: true, seed: 3 }, .3);
+    holy(g, { who: 'husayn', pose: 'stand', x: ax - aw * .13, y: y + 2 * a, h: 25 * a, t, amb: .95, child: true, seed: 4 }, .3); },
+  (g, A, U, t) => { const { ax, aw, top, bot, a } = A; g.save(); g.globalCompositeOperation = 'lighter'; glow(g, ax + aw * .3, top + aw * .5, aw * .45 * (.85 + .15 * Math.sin(t * 1.1)), [255, 236, 190], .7); g.restore();
+    holy(g, { who: 'prophet', pose: 'sit', x: ax + aw * .3, y: bot - 27 * a, h: 44 * a, t, amb: .9 }, .5); },
+  (g, A, U, t) => { const { ax, aw, bot, a } = A, c = (t * .11) % 1, k = c < .25 ? ease(c / .25) : c < .5 ? 1 : c < .75 ? 1 - ease((c - .5) / .25) : 0; for (let i = 0; i < 3; i++) bower(g, ax + aw * (.38 - i * .27), bot - 4 * a, 36 * a, k, i % 2 ? UMBER : BROWN); },
+  (g, A, U, t) => { const { ax, aw, bot, a } = A; g.save(); g.globalCompositeOperation = 'lighter'; [-.22, .22].forEach((fx, i) => glow(g, ax + aw * fx, bot - 19 * a, 7 * a * (.7 + .3 * Math.sin(t * 1.4 + i * 2)), [255, 236, 190], .8)); g.restore(); },
+  (g, A, U, t) => { const { ax, aw, bot, a } = A, k = .5 + .5 * Math.sin(t * .35), px = ax + aw * mix(.36, -.02, k), py = bot + Math.abs(Math.sin(t * 2.6)) * -1.2 * a; person(g, px, py, 30 * a, BROWN); g.fillStyle = '#8c6a44'; g.fillRect(px - 5 * a, py - 34 * a, 10 * a, 5.6 * a); }, // a man carries the bricks
+];
+
+heroWindow({
+  seed: 23, bloom: [30, 96, 70],
+  shape(g, B) {
+    const { x, y, w, h } = B, cx = x + w * .52;
+    g.fillRect(x + w * .05, y + h * .7, w * .92, h * .3);
+    g.fillRect(cx - w * .165, y + h * .52, w * .33, h * .2);
+    g.beginPath(); g.moveTo(cx - w * .185, y + h * .545); g.bezierCurveTo(cx - w * .215, y + h * .4, cx - w * .13, y + h * .3, cx, y + h * .27); g.bezierCurveTo(cx + w * .13, y + h * .3, cx + w * .215, y + h * .4, cx + w * .185, y + h * .545); g.closePath(); g.fill();
+    [[.14, .03, .05], [.9, .22, .04]].forEach(([fx, fy, fw]) => { const mx = x + w * fx, top = y + h * fy, hgt = y + h * .72 - top, wd = w * fw; // a minaret: shaft, two balconies, a pointed cap
+      g.fillRect(mx - wd / 2, top + hgt * .12, wd, hgt * .88); [.3, .56].forEach((k) => g.fillRect(mx - wd * .85, top + hgt * k, wd * 1.7, hgt * .035));
+      g.beginPath(); g.moveTo(mx - wd * .42, top + hgt * .13); g.lineTo(mx, top); g.lineTo(mx + wd * .42, top + hgt * .13); g.closePath(); g.fill(); });
+  },
+  paint(g, B, R, U) {
+    const { x, y, w, h } = B, cx = x + w * .52;
+    vgrad(g, x - 60, y - 60, w + 120, h + 120, [[0, [10, 30, 40]], [.5, [22, 54, 54]], [.74, [150, 116, 70]], [1, [44, 32, 22]]]);
+    // the dome, green, ribbed
+    const dq = g.createRadialGradient(cx - w * .08, y + h * .34, 4, cx, y + h * .44, w * .28);
+    dq.addColorStop(0, '#b6ecd0'); dq.addColorStop(.2, '#4a9c78'); dq.addColorStop(.62, '#1f5f48'); dq.addColorStop(1, '#0a271e');
+    g.fillStyle = dq; g.fillRect(cx - w * .28, y + h * .2, w * .56, h * .4);
+    g.strokeStyle = 'rgba(210,245,226,.2)'; g.lineWidth = Math.max(.8, 1.2 * U); for (let k = -5; k <= 5; k++) { g.beginPath(); g.moveTo(cx, y + h * .275); g.quadraticCurveTo(cx + k * w * .043, y + h * .37, cx + k * w * .039, y + h * .545); g.stroke(); }
+    // the drum: a gold band of script over lit windows
+    const dy = y + h * .53, gold = g.createLinearGradient(cx - w * .19, 0, cx + w * .19, 0); gold.addColorStop(0, '#6e4f15'); gold.addColorStop(.4, '#e2b850'); gold.addColorStop(.7, '#f7df8e'); gold.addColorStop(1, '#8a6420');
+    g.fillStyle = '#243c36'; g.fillRect(cx - w * .19, dy, w * .38, h * .19);
+    g.fillStyle = gold; g.fillRect(cx - w * .19, dy, w * .38, h * .035);
+    g.fillStyle = 'rgba(40,26,8,.7)'; for (let xx = cx - w * .18; xx < cx + w * .18; xx += 4 * U) g.fillRect(xx, dy + h * .009, 1.6 * U, h * (.008 + .014 * hash(xx)));
+    for (let k = -3; k <= 3; k++) { const wx = cx + k * w * .046; g.fillStyle = 'rgba(255,214,150,.92)'; g.beginPath(); g.moveTo(wx - w * .012, dy + h * .15); g.lineTo(wx - w * .012, dy + h * .085); g.quadraticCurveTo(wx, dy + h * .06, wx + w * .012, dy + h * .085); g.lineTo(wx + w * .012, dy + h * .15); g.fill(); }
+    // the minarets: pale stone, a lamp at each balcony, a green cap
+    [[.14, .03, .05], [.9, .22, .04]].forEach(([fx, fy, fw]) => { const mx = x + w * fx, top = y + h * fy, hgt = y + h * .72 - top, wd = w * fw;
+      const q = g.createLinearGradient(mx - wd, 0, mx + wd, 0); q.addColorStop(0, '#2b3a36'); q.addColorStop(.45, '#d9d2bd'); q.addColorStop(1, '#55604f'); g.fillStyle = q; g.fillRect(mx - wd, top, wd * 2, hgt);
+      const sh = g.createLinearGradient(0, top, 0, top + hgt); sh.addColorStop(0, 'rgba(6,20,24,.1)'); sh.addColorStop(1, 'rgba(6,14,14,.65)'); g.fillStyle = sh; g.fillRect(mx - wd, top, wd * 2, hgt);
+      [.3, .56].forEach((k) => { g.fillStyle = '#e2b850'; g.fillRect(mx - wd, top + hgt * k, wd * 2, hgt * .035); g.fillStyle = 'rgba(255,214,150,.9)'; g.fillRect(mx - wd * .12, top + hgt * (k + .05), wd * .24, hgt * .04); });
+      g.fillStyle = '#2f6e52'; g.beginPath(); g.moveTo(mx - wd, top + hgt * .13); g.lineTo(mx, top); g.lineTo(mx + wd, top + hgt * .13); g.closePath(); g.fill(); });
+    // the court wall and its seven arches
+    const wy = y + h * .7; vgrad(g, x, wy, w * 1.05, h * .3, [[0, [200, 178, 132]], [.12, [124, 100, 66]], [1, [34, 26, 18]]]);
+    g.fillStyle = gold; g.fillRect(x, wy, w * 1.05, h * .012);
+    for (let i = 0; i < N; i++) { const A = arch(B, i); g.save(); archPath(g, A); g.clip(); vgrad(g, A.x0, A.top, A.aw, A.ah, SKY[i]); STILL[i](g, A, U, R); g.restore(); g.strokeStyle = 'rgba(40,28,14,.7)'; g.lineWidth = Math.max(1, 1.6 * U); archPath(g, A); g.stroke(); }
+  },
+  live(g, B, U, t) {
+    const { x, y, w, h } = B, cx = x + w * .52;
+    // a sheen crosses the dome; the lamps of the drum and the minarets breathe
+    g.save(); g.globalCompositeOperation = 'lighter';
+    glow(g, cx + Math.sin(t * .18) * w * .1, y + h * .38, w * .13, [200, 255, 226], .2);
+    for (let k = -3; k <= 3; k++) glow(g, cx + k * w * .046, y + h * .655, w * .02, [255, 214, 150], .35 + .25 * Math.sin(t * 1.3 + k * 1.7));
+    g.restore();
+    for (let i = 0; i < N; i++) { const A = arch(B, i); g.save(); archPath(g, A); g.clip(); MOVES[i](g, A, U, t); g.restore(); }
+  },
+  under(g, B, U, t) {
+    const { x, y, w, h } = B, cx = x + w * .52;
+    g.save(); g.globalCompositeOperation = 'lighter'; glow(g, cx, y + h * .42, w * .5, [60, 150, 110], .28 + .05 * Math.sin(t * .4)); g.restore();
+    doves(g, B, U, t, false);
+  },
+  over(g, B, U, t) {
+    const { x, y, w, h } = B, cx = x + w * .52;
+    crescent(g, cx, y + h * .225, 11 * U, '#f3d98f'); crescent(g, x + w * .14, y - h * .012, 7 * U, '#f3d98f'); crescent(g, x + w * .9, y + h * .185, 6 * U, '#f3d98f');
+    g.save(); g.globalCompositeOperation = 'lighter'; glow(g, cx, y + h * .225, 30 * U, [243, 217, 143], .45 + .2 * Math.sin(t * .9));
+    for (let i = 0; i < 28; i++) { // the visitors' lights, walking in to the gate from both sides
+      const u = (hash(i, 4) + t * .012 * (.6 + hash(i, 7))) % 1, sd = i % 2 ? 1 : -1, px = cx + sd * w * .56 * (1 - u), a = Math.min(1, 6 * u, 5 * (1 - u));
+      glow(g, px, B.y1 + (3 + hash(i, 5) * 10) * U, (4 + hash(i, 6) * 4) * U, [255, 214, 150], .75 * a);
+    }
+    g.restore();
+    doves(g, B, U, t, true);
+  },
+});
+// the doves of the dome, circling it: the far half of the circle is drawn behind the mosque, the near half in front
+function doves(g, B, U, t, front) {
+  const cx = B.x + B.w * .52;
+  for (let i = 0; i < 10; i++) { const a = t * .25 + i * .63, near = Math.sin(a) > 0; if (near !== front) continue; const rr = B.w * (.3 + .05 * (i % 3)); dove(g, cx + Math.cos(a) * rr, B.y + B.h * (.3 + .05 * (i % 4)) + Math.sin(a) * B.h * .06, (near ? 11 : 8) * U + (i % 3) * 2 * U, (t * 2 + i * .23) % 1, [242, 237, 225], near ? .92 : .6, Math.sin(a) > 0 ? -1 : 1); }
+}
+</script>
+</body>
+</html>

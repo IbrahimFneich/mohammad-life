@@ -1,7 +1,8 @@
 // الغلاف: جبل النور ليلاً. Stars, the valley of Mecca with its lamps, the peak, and the cave of Hira high on its flank
 // with the Prophet ﷺ seated in its mouth (Holy.draw: veiled, gold disc). A column of light comes down onto the cave
 // (the revelation, a metaphor; the Prophet himself is never a light). Scrolling pushes the camera into the cave and
-// brightens the column. Everything follows from p; t only twinkles stars and lamps and sways cloth.
+// brightens the column. Everything follows from p; t only twinkles stars and lamps and sways cloth. At rest the three
+// painted backgrounds of the hero lie over this canvas (see init); it is what the first scroll uncovers.
 (() => {
   const R = rng(7);
   const STARS = Array.from({ length: 300 }, () => ({ x: R(), y: Math.pow(R(), 1.4), r: .45 + R() * 1.3, a: .25 + R() * .7, sp: .4 + R() * 1.6, ph: R() * TAU }));
@@ -14,8 +15,27 @@
   }
 
   S.hira = {
-    init(el, st) { st.cv = el.querySelector('.cv'); st.g = st.cv.getContext('2d'); },
+    init(el, st) {
+      st.cv = el.querySelector('.cv'); st.g = st.cv.getContext('2d');
+      // Hero art: three painted backgrounds (proto/hero-1..3.html: Mount Nur, the road of the Hijra, the Green Dome) in a
+      // shuffled order over this night, the next one every 14 s with a 1.6 s crossfade. The first scroll fades them out
+      // (data-fx) onto the mountain below; after that the layer is hidden, so their pages stop painting.
+      // Reduced motion: none is loaded, and the cover stays the still night it always was.
+      const art = st.art = el.querySelector('.hero-art');
+      if (!art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const pages = [1, 2, 3].sort(() => Math.random() - .5);
+      let i = 0, cur = null;
+      const show = () => {
+        const f = document.createElement('iframe');
+        f.src = `proto/hero-${pages[i++ % 3]}.html?embed`; f.tabIndex = -1; f.title = 'خلفية الغلاف';
+        f.onload = () => { requestAnimationFrame(() => f.classList.add('on')); const old = cur; cur = f; if (old) setTimeout(() => old.remove(), 1700); };
+        art.append(f);
+      };
+      show();
+      setInterval(() => { if (!document.hidden && !art.hidden) show(); }, 14000);
+    },
     frame(p, t, el, st) {
+      if (st.art) st.art.hidden = p > .22;
       const cv = st.cv;
       fit(cv);
       const w = cv.clientWidth, h = cv.clientHeight;
