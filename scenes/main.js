@@ -535,164 +535,6 @@ S.shrine = {
   },
 };
 
-// The scenery behind each Imam's name: the place and the life, painted in a few silhouettes.
-const SCENERY = (() => {
-  const sky = (c, W, H, cols) => { const g = c.createLinearGradient(0, 0, 0, H * .78); cols.forEach((k, i) => g.addColorStop(i / (cols.length - 1), k)); c.fillStyle = g; c.fillRect(0, 0, W, H); };
-  const stars = (c, W, H, n, seed, a) => { const r = rng(seed); for (let i = 0; i < n; i++) { const m = r(); c.fillStyle = `rgba(240,232,210,${(a * (.25 + .75 * m)).toFixed(3)})`; c.fillRect(r() * W, r() * H * .6, 1 + m * 1.6, 1 + m * 1.6); } };
-  const ground = (c, W, H, y, col) => { c.fillStyle = col; c.fillRect(0, y, W, H - y); };
-  const hills = (c, W, y, amp, col, seed) => { const r = rng(seed); c.fillStyle = col; c.beginPath(); c.moveTo(0, y + amp * 2); let v = 0; for (let i = 0; i <= 30; i++) { v = v * .7 + (r() - .5) * amp; c.lineTo(i / 30 * W, y - Math.abs(v) - amp * .3 * Math.sin(i * .5)); } c.lineTo(W, y + amp * 2); c.closePath(); c.fill(); };
-  const palm = (c, x, y, h, col) => { c.strokeStyle = col; c.lineWidth = h * .035; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + h * .08, y - h * .5, x + h * .04, y - h); c.stroke(); c.fillStyle = col; for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * .5; c.beginPath(); c.moveTo(x + h * .04, y - h); c.quadraticCurveTo(x + h * .04 + Math.cos(a) * h * .3, y - h + Math.sin(a) * h * .3 - h * .05, x + h * .04 + Math.cos(a) * h * .45, y - h + Math.sin(a) * h * .45 + h * .12); c.quadraticCurveTo(x + h * .04 + Math.cos(a) * h * .25, y - h + Math.sin(a) * h * .2, x + h * .04, y - h + h * .02); c.fill(); } };
-  const dome = (c, x, y, w, col) => { c.fillStyle = col; c.fillRect(x - w * .42, y - w * .25, w * .84, w * .25); c.beginPath(); c.moveTo(x - w * .42, y - w * .25); c.bezierCurveTo(x - w * .6, y - w * .55, x - w * .45, y - w * .9, x, y - w * 1.15); c.bezierCurveTo(x + w * .45, y - w * .9, x + w * .6, y - w * .55, x + w * .42, y - w * .25); c.closePath(); c.fill(); c.fillRect(x - 1, y - w * 1.32, 2, w * .2); };
-  const minaret = (c, x, y, h, w, col) => { c.fillStyle = col; c.fillRect(x - w / 2, y - h, w, h); c.fillRect(x - w, y - h * .78, w * 2, h * .04); c.beginPath(); c.moveTo(x - w * .6, y - h); c.quadraticCurveTo(x, y - h * 1.12, x + w * .6, y - h); c.fill(); };
-  const gold = (c, x0, x1) => { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#7a5718'); g.addColorStop(.4, '#f7df8e'); g.addColorStop(1, '#8a6320'); return g; };
-  const glow = (c, x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0)); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
-  const river = (c, W, y, h, top, bot) => { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, y, W, h); c.strokeStyle = 'rgba(255,240,210,.12)'; c.lineWidth = 1; for (let k = 0; k < 14; k++) { const yy = y + (k + .5) / 14 * h, x0 = ((k * 137) % 100) / 100 * W; c.beginPath(); c.moveTo(x0, yy); c.lineTo(x0 + W * .12, yy); c.stroke(); } };
-  const arcade = (c, x0, x1, y, h, col, holeCol, n) => { c.fillStyle = col; c.fillRect(x0, y - h, x1 - x0, h); const w = (x1 - x0) / n; c.fillStyle = holeCol; for (let k = 0; k < n; k++) { const x = x0 + k * w + w * .2, ww = w * .6; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h * .55); c.quadraticCurveTo(x + ww / 2, y - h * .9, x + ww, y - h * .55); c.lineTo(x + ww, y); c.closePath(); c.fill(); } };
-  // each painter draws one Imam's place; u = H / 100
-  return [
-    (c, W, H, u) => { sky(c, W, H, ['#04060d', '#0f1628', '#1d2338']); stars(c, W, H, 220, 1, .9); ground(c, W, H, H * .74, '#120f0a'); const x = W * .3, y = H * .74; glow(c, x, y - 12 * u, 40 * u, 'rgba(243,217,143,A)', .35); dome(c, x, y, 14 * u, gold(c, x - 9 * u, x + 9 * u)); minaret(c, x - 12 * u, y, 22 * u, 1.6 * u, gold(c, x - 14 * u, x - 10 * u)); minaret(c, x + 12 * u, y, 22 * u, 1.6 * u, gold(c, x + 10 * u, x + 14 * u)); c.fillStyle = '#0b0906'; c.fillRect(x - 30 * u, y - 4 * u, 60 * u, 4 * u); },
-    (c, W, H, u) => { sky(c, W, H, ['#1b1830', '#5a3a48', '#c07a50']); hills(c, W, H * .7, 3 * u, '#2a1d1e', 3); ground(c, W, H, H * .74, '#1b1412'); dome(c, W * .62, H * .72, 6 * u, '#2f6b52'); for (let k = 0; k < 7; k++) palm(c, W * (.05 + k * .13), H * .76, (14 + (k % 3) * 4) * u, '#120c0a'); c.fillStyle = '#2a201a'; c.fillRect(0, H * .74, W, 1.6 * u); for (let k = 0; k < 26; k++) { c.fillStyle = '#3a2d24'; c.fillRect(W * (.08 + k * .033), H * (.77 + (k % 3) * .02), 1.2 * u, 2.2 * u); } },
-    (c, W, H, u) => { sky(c, W, H, ['#2a0806', '#7a1c12', '#d0512c', '#eaa25a']); glow(c, W * .35, H * .66, 30 * u, 'rgba(255,190,120,A)', .55); ground(c, W, H, H * .72, '#2a120c'); river(c, W, H * .72, 7 * u, '#3a2a3a', '#1a1220'); for (let k = 0; k < 6; k++) palm(c, W * (.04 + k * .17), H * .72, (16 + (k % 2) * 6) * u, '#1a0806'); c.fillStyle = '#1a0806'; for (let k = 0; k < 6; k++) { const x = W * (.12 + k * .1), y = H * .86; c.beginPath(); c.moveTo(x - 4 * u, y); c.lineTo(x, y - 6 * u); c.lineTo(x + 4 * u, y); c.closePath(); c.fill(); } c.strokeStyle = '#1a0806'; c.lineWidth = .5 * u; c.beginPath(); c.moveTo(W * .5, H * .86); c.lineTo(W * .5, H * .66); c.stroke(); c.fillStyle = '#5e1712'; c.beginPath(); c.moveTo(W * .5, H * .66); c.quadraticCurveTo(W * .53, H * .65, W * .56, H * .665); c.lineTo(W * .56, H * .7); c.quadraticCurveTo(W * .53, H * .69, W * .5, H * .7); c.fill(); },
-    (c, W, H, u) => { sky(c, W, H, ['#03040a', '#0a0d1a', '#141826']); stars(c, W, H, 320, 4, 1); ground(c, W, H, H * .76, '#0a0908'); const x = W * .32, y = H * .76; c.fillStyle = '#16120c'; c.fillRect(x - 18 * u, y - 34 * u, 36 * u, 34 * u); c.fillStyle = '#2b2112'; c.beginPath(); c.moveTo(x - 9 * u, y); c.lineTo(x - 9 * u, y - 18 * u); c.quadraticCurveTo(x, y - 30 * u, x + 9 * u, y - 18 * u); c.lineTo(x + 9 * u, y); c.closePath(); c.fill(); glow(c, x, y - 14 * u, 16 * u, 'rgba(243,217,143,A)', .45); c.fillStyle = '#f3d98f'; c.beginPath(); c.arc(x, y - 22 * u, .8 * u, 0, TAU); c.fill(); },
-    (c, W, H, u) => { sky(c, W, H, ['#8fa3b4', '#cdd5d2', '#efe2c2']); ground(c, W, H, H * .76, '#b9a37c'); for (let k = 0; k < 10; k++) { c.fillStyle = 'rgba(255,248,225,.16)'; c.beginPath(); c.moveTo(W * .3, H * .6); c.lineTo(W * (.3 + (k - 4.5) * .07), 0); c.lineTo(W * (.3 + (k - 4.2) * .07), 0); c.closePath(); c.fill(); } arcade(c, W * .02, W * .7, H * .76, 16 * u, '#a48c63', '#5a4a33', 9); glow(c, W * .3, H * .6, 14 * u, 'rgba(255,250,230,A)', .7); },
-    (c, W, H, u) => { sky(c, W, H, ['#05060c', '#11131c', '#1e1a18']); ground(c, W, H, H * .78, '#0c0a08'); arcade(c, 0, W * .8, H * .78, 26 * u, '#1d1812', '#2e2416', 10); const r = rng(9); for (let k = 0; k < 60; k++) { const x = r() * W * .78, y = H * (.64 + r() * .12); glow(c, x, y, 1.3 * u, 'rgba(243,217,143,A)', .75); } },
-    (c, W, H, u) => { c.fillStyle = '#0f0e0d'; c.fillRect(0, 0, W, H); for (let yy = 0; yy < H; yy += 6 * u) for (let xx = (yy / (6 * u)) % 2 ? 0 : -6 * u; xx < W; xx += 12 * u) { c.fillStyle = `rgba(60,52,44,${.35 + ((xx * 7 + yy * 3) % 10) / 40})`; c.fillRect(xx + .4 * u, yy + .4 * u, 11.2 * u, 5.2 * u); } const wx = W * .26, wy = H * .18, ww = 14 * u, wh = 10 * u; c.fillStyle = '#1b2a40'; c.fillRect(wx, wy, ww, wh); c.fillStyle = 'rgba(200,215,235,.10)'; c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx + ww, wy); c.lineTo(wx + ww + 40 * u, H); c.lineTo(wx + 12 * u, H); c.closePath(); c.fill(); c.fillStyle = '#e8eef6'; c.beginPath(); c.arc(wx + ww * .7, wy + wh * .35, 1.6 * u, 0, TAU); c.fill(); c.fillStyle = '#0a0908'; for (let k = 1; k < 4; k++) c.fillRect(wx + k * ww / 4 - .4 * u, wy, .8 * u, wh); },
-    (c, W, H, u) => { sky(c, W, H, ['#3a3f5e', '#b28aa0', '#f0c9a8']); const r = rng(5); c.fillStyle = '#4c5470'; c.beginPath(); c.moveTo(0, H * .7); for (let i = 0; i <= 12; i++) c.lineTo(i / 12 * W, H * (.42 + r() * .16)); c.lineTo(W, H * .7); c.closePath(); c.fill(); c.fillStyle = 'rgba(245,245,250,.6)'; ground(c, W, H, H * .72, '#2e3040'); const x = W * .34, y = H * .72; glow(c, x, y - 8 * u, 26 * u, 'rgba(243,217,143,A)', .4); dome(c, x, y, 9 * u, gold(c, x - 6 * u, x + 6 * u)); },
-    (c, W, H, u) => { sky(c, W, H, ['#0d2a33', '#2f5c63', '#c79a6a']); ground(c, W, H, H * .7, '#14120e'); river(c, W, H * .7, 12 * u, '#3b5a5e', '#10222a'); const x = W * .3, y = H * .7; [-1, 1].forEach((sd) => { dome(c, x + sd * 6 * u, y, 7 * u, gold(c, x + sd * 6 * u - 5 * u, x + sd * 6 * u + 5 * u)); minaret(c, x + sd * 16 * u, y, 18 * u, 1.3 * u, gold(c, x + sd * 16 * u - 2 * u, x + sd * 16 * u + 2 * u)); }); for (let k = 0; k < 4; k++) palm(c, W * (.55 + k * .1), H * .7, 14 * u, '#0c0a08'); },
-    (c, W, H, u) => { sky(c, W, H, ['#3b2410', '#b5622c', '#f0b26a']); ground(c, W, H, H * .78, '#2a1a0e'); const x = W * .16, y = H * .78, h = 30 * u; c.fillStyle = '#1e130a'; c.beginPath(); c.moveTo(x - 12 * u, y); c.lineTo(x - 3 * u, y - h); c.lineTo(x + 3 * u, y - h); c.lineTo(x + 12 * u, y); c.closePath(); c.fill(); c.strokeStyle = 'rgba(240,178,106,.5)'; c.lineWidth = .5 * u; for (let k = 0; k < 7; k++) { const t0 = k / 7, t1 = (k + .5) / 7; c.beginPath(); c.moveTo(x - 12 * u * (1 - t0) - 3 * u * t0, y - h * t0); c.lineTo(x + 12 * u * (1 - t1) + 3 * u * t1, y - h * t1); c.stroke(); } },
-    (c, W, H, u) => { sky(c, W, H, ['#05060a', '#101320', '#1c1a1e']); stars(c, W, H, 160, 11, .7); ground(c, W, H, H * .76, '#0d0b09'); c.fillStyle = '#1a1612'; c.fillRect(0, H * .66, W * .8, 10 * u); for (let k = 0; k < 6; k++) { const x = W * (.05 + k * .14); c.fillRect(x - 2.5 * u, H * .56, 5 * u, 20 * u); for (let q = -1; q <= 1; q++) c.fillRect(x + q * 2 * u - .6 * u, H * .545, 1.2 * u, 1.5 * u); glow(c, x, H * .58, 5 * u, 'rgba(240,150,70,A)', .7); } },
-    (c, W, H, u) => { sky(c, W, H, ['#050816', '#14204a', '#3b4f7a', '#9fb5c9']); stars(c, W, H, 200, 12, .8); glow(c, W * .34, H * .76, 60 * u, 'rgba(200,230,215,A)', .35); ground(c, W, H, H * .76, '#0b1018'); c.fillStyle = '#f2f4ea'; c.beginPath(); c.arc(W * .5, H * .2, 3 * u, 0, TAU); c.fill(); c.fillStyle = '#14204a'; c.beginPath(); c.arc(W * .5 + 1.2 * u, H * .2 - .6 * u, 2.7 * u, 0, TAU); c.fill(); },
-  ];
-})();
-S.line = {
-  init(host, st) { st.cv = host.querySelector('canvas'); st.cache = []; },
-  frame(p, t, host, st) {
-    const cv = st.cv;
-    if (fit(cv, .6) || !st.cache.length) {
-      st.cache = SCENERY.map((paint) => { const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; const c = o.getContext('2d'); paint(c, o.width, o.height, o.height / 100);
-        const f = c.createLinearGradient(o.width * (innerWidth <= 640 ? .2 : .45), 0, o.width * .8, 0); f.addColorStop(0, 'rgba(13,14,11,0)'); f.addColorStop(1, 'rgba(13,14,11,.92)'); c.fillStyle = f; c.fillRect(0, 0, o.width, o.height);
-        return o; });
-    }
-    const c = cv.getContext('2d');
-    const N = SCENERY.length, at = (i) => .05 + i * .072;
-    let i = 0; while (i < N - 1 && p >= at(i + 1) - .02) i++;
-    const k = i > 0 ? smooth(seg(p, at(i) - .02, at(i) + .004)) : 1;
-    c.globalAlpha = 1;
-    c.drawImage(st.cache[Math.max(0, i - 1)], 0, 0);
-    if (k < 1) c.globalAlpha = k;
-    c.drawImage(st.cache[i], 0, 0);
-    c.globalAlpha = 1;
-  },
-};
-
-// The brotherhood: the courtyard of the Prophet's mosque in Medina, full of people. They pair off two by two
-// until one is left standing alone, Ali; then the Prophet crosses the courtyard to him, stands beside him and takes his
-// hand. The two are veiled figures with the gold disc behind the head (scenes/holy.js; no face is ever drawn).
-S.pairs = {
-  init(host, st) {
-    st.cv = host.querySelector('canvas');
-    const r = rng(19);
-    const CLOAK = ['#efe6d2', '#e2d5b8', '#cdb994', '#b39a72', '#8f7451', '#6b5539', '#d8c7a4', '#a68d66'];
-    const HEAD = ['#f4efe2', '#e9e1cc', '#3a2e22', '#f4efe2', '#d8ccb2'];
-    const rows = 15, cols = 18, pairs = [];
-    for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-      const D = 1.25 + (row / (rows - 1)) * 2.2 + (r() - .5) * .05;
-      const X = -.95 + (col + .5) / cols * 1.9 + (r() - .5) * .03;
-      if (Math.hypot(X + .55, (D - 1.62) * .5) < .12) continue; // Ali's place stays clear
-      pairs.push([X, D]);
-    }
-    st.people = [];
-    pairs.forEach(([X, D], k) => {
-      const ang = (r() - .5) * .6, sep = .026 + r() * .008;
-      const at = .1 + r() * .34;
-      [-1, 1].forEach((sd) => st.people.push({
-        x0: -1 + r() * 2, d0: 1.2 + r() * 2.3,
-        x1: X + Math.cos(ang) * sep * sd, d1: D + Math.sin(ang) * sep * sd * 3,
-        at, ph: r() * TAU, pair: k, h: .9 + r() * .22,
-        cloak: CLOAK[Math.floor(r() * CLOAK.length)], head: HEAD[Math.floor(r() * HEAD.length)],
-      }));
-    });
-    st.palms = Array.from({ length: 9 }, (_, i) => [-1.6 + i * .4 + (r() - .5) * .15, .8 + r() * .5]);
-    st.ali = { x0: -.2, d0: 2.1, x1: -.55, d1: 1.62 };
-    st.prophet = { x0: 0, d0: 3.55, x1: -.522, d1: 1.64 }; // he comes to stand at Ali's side, near enough to take his hand
-  },
-  frame(p, t, host, st) {
-    const cv = st.cv;
-    fit(cv);
-    const c = cv.getContext('2d'), W = cv.width, H = cv.height;
-    const narrow = cv.clientWidth < 700;
-    const hy = H * .3, cx = W * (narrow ? .5 : .46), sc = W * (narrow ? 1 : .56), sy = H * .66;
-    const proj = (X, D) => [cx + X * sc / D, hy + sy / D];
-    const unit = Math.min(W / 1440, H / 900) * (narrow ? 1.15 : 1);
-    // late-afternoon sky, and the sand of the courtyard in long light
-    const g = c.createLinearGradient(0, 0, 0, hy + 10);
-    g.addColorStop(0, '#5f7d96'); g.addColorStop(.7, '#d9c19a'); g.addColorStop(1, '#f0d7a8');
-    c.fillStyle = g; c.fillRect(0, 0, W, hy + 2);
-    const gg = c.createLinearGradient(0, hy, 0, H);
-    gg.addColorStop(0, '#c9a974'); gg.addColorStop(1, '#7d6443');
-    c.fillStyle = gg; c.fillRect(0, hy, W, H - hy);
-    // palms behind the mosque
-    const [bl, by] = proj(-1.25, 3.8), [br] = proj(1.25, 3.8);
-    st.palms.forEach(([X, hh]) => { const [x] = proj(X, 3.9); const h = H * .2 * hh; c.strokeStyle = '#4a3a26'; c.lineWidth = 3 * unit; c.beginPath(); c.moveTo(x, by - H * .05); c.quadraticCurveTo(x + 6 * unit, by - h * .6, x + 3 * unit, by - h); c.stroke(); c.fillStyle = '#3e4a2c'; for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * .5; c.beginPath(); c.moveTo(x + 3 * unit, by - h); c.quadraticCurveTo(x + Math.cos(a) * 30 * unit, by - h + Math.sin(a) * 26 * unit - 8 * unit, x + Math.cos(a) * 46 * unit, by - h + Math.sin(a) * 40 * unit + 18 * unit); c.quadraticCurveTo(x + Math.cos(a) * 20 * unit, by - h + Math.sin(a) * 14 * unit, x + 3 * unit, by - h + 3 * unit); c.fill(); } });
-    // the qibla portico: palm-trunk columns under a roof of fronds
-    const ph = H * .17;
-    c.fillStyle = '#3b2c1c'; c.fillRect(bl, by - ph * 1.08, br - bl, ph * .22);
-    c.strokeStyle = 'rgba(20,14,6,.45)'; c.lineWidth = Math.max(1, unit);
-    for (let x = bl; x < br; x += 6 * unit) { c.beginPath(); c.moveTo(x, by - ph * 1.08); c.lineTo(x + 4 * unit, by - ph * .86); c.stroke(); }
-    c.fillStyle = '#241a10'; c.fillRect(bl, by - ph * .86, br - bl, ph * .86);
-    for (let k = 0; k <= 16; k++) { const x = mix(bl, br, k / 16); c.fillStyle = '#8a6a44'; c.fillRect(x - 2.4 * unit, by - ph * .86, 4.8 * unit, ph * .86); c.fillStyle = 'rgba(255,230,180,.15)'; c.fillRect(x - 2.4 * unit, by - ph * .86, 1.4 * unit, ph * .86); }
-    // low mud-brick side walls, receding
-    [-1.25, 1.25].forEach((X) => {
-      const [x1, y1] = proj(X, 3.8), [x2, y2] = proj(X, 1.02), wh = sy * .1;
-      c.fillStyle = '#9c7f56'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1, y1 - wh / 3.8); c.lineTo(x2, y2 - wh / 1.02); c.lineTo(x2, y2); c.closePath(); c.fill();
-      c.strokeStyle = 'rgba(255,235,195,.35)'; c.lineWidth = 1.5 * unit; c.beginPath(); c.moveTo(x1, y1 - wh / 3.8); c.lineTo(x2, y2 - wh / 1.02); c.stroke();
-    });
-    // the people: milling, then pairing off
-    const m = ease.io;
-    const list = st.people.map((q) => { const k = m(seg(p, q.at, q.at + .09)); const sw = Math.sin(t * 1.3 + q.ph) * .004 * (1 - k * .5); return { q, X: mix(q.x0, q.x1, k) + sw, D: mix(q.d0, q.d1, k), k }; });
-    const ak = m(seg(p, .02, .14)), aX = mix(st.ali.x0, st.ali.x1, ak), aD = mix(st.ali.d0, st.ali.d1, ak);
-    const pk = m(seg(p, .5, .68)), pX = mix(st.prophet.x0, st.prophet.x1, pk), pD = mix(st.prophet.d0, st.prophet.d1, pk);
-    list.push({ ali: true, X: aX, D: aD, k: ak, steps: 5 }, { prophet: true, X: pX, D: pD, k: pk, steps: 10 });
-    // the bond: they take each other's hand, the sleeves meeting between them
-    const bk = seg(p, .66, .74), [ax2] = proj(aX, aD), [px2] = proj(pX, pD), held = smooth(bk);
-    const heads = [];
-    list.sort((a2, b2) => b2.D - a2.D);
-    const byPair = new Map();
-    list.forEach((o) => {
-      const [x, y] = proj(o.X, o.D);
-      const s = unit * 1.9 / o.D;
-      if (o.q) {
-        const q = o.q, h = q.h;
-        c.fillStyle = 'rgba(50,34,16,.3)'; c.beginPath(); c.ellipse(x + 12 * s, y + 1.5 * s, 13 * s, 3 * s, -.1, 0, TAU); c.fill();
-        c.fillStyle = q.cloak; c.beginPath(); c.moveTo(x - 6.5 * s, y); c.quadraticCurveTo(x - 7.5 * s, y - 16 * s * h, x - 3.5 * s, y - 22 * s * h); c.lineTo(x + 3.5 * s, y - 22 * s * h); c.quadraticCurveTo(x + 7.5 * s, y - 16 * s * h, x + 6.5 * s, y); c.closePath(); c.fill();
-        c.fillStyle = 'rgba(255,240,210,.18)'; c.fillRect(x - 5 * s, y - 20 * s * h, 2.2 * s, 18 * s * h);
-        c.fillStyle = q.head; c.beginPath(); c.arc(x, y - 25.5 * s * h, 4.3 * s, 0, TAU); c.fill();
-        const prev = byPair.get(q.pair);
-        if (prev && o.k > .6) { const a = seg(o.k, .6, 1) * .6; const [x0, y0] = proj(prev.X, prev.D); c.strokeStyle = `rgba(243,217,143,${a.toFixed(3)})`; c.lineWidth = Math.max(1, 1.6 * s); c.beginPath(); c.moveTo(x0, y0 - 12 * s); c.lineTo(x, y - 12 * s); c.stroke(); }
-        else byPair.set(q.pair, o);
-      } else { // the Prophet or Ali: walking to his place, then standing; 1.85 / 1.8 m against the crowd's 1.7, never under 24 css px
-        const h = Math.max(24 * W / cv.clientWidth, 30 * s * (o.prophet ? 1.09 : 1.06)), other = o.prophet ? ax2 : px2;
-        c.fillStyle = 'rgba(50,34,16,.3)'; c.beginPath(); c.ellipse(x + 12 * s, y + 1.5 * s, 13 * s, 3 * s, -.1, 0, TAU); c.fill();
-        const reach = held > 0 ? [[mix(Math.sign(other - x) * .1, (other - x) / 2 / h, held), mix(-.4, -.47, held)]] : [];
-        heads.push(Holy.draw(c, { who: o.prophet ? 'prophet' : 'ali', pose: o.k > 0 && o.k < 1 ? 'walk' : 'stand', phase: o.k * o.steps, x, y, h, t, amb: .9, seed: o.prophet ? 2 : 0, arms: reach }));
-      }
-    });
-    // a soft warm bloom at each disc, and a wider warmth round them so the two are found in the crowd
-    c.globalCompositeOperation = 'lighter';
-    heads.forEach((hd) => { if (!hd) return; [[hd.r * 5, .35], [hd.r * 16, .16]].forEach(([R, a]) => { const q = c.createRadialGradient(hd.x, hd.y, 0, hd.x, hd.y, R); q.addColorStop(0, `rgba(255,240,200,${a})`); q.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = q; c.fillRect(hd.x - R, hd.y - R, R * 2, R * 2); }); });
-    c.globalCompositeOperation = 'source-over';
-    // the bond between the Prophet and Ali
-    if (bk > 0) {
-      const [x1, y1] = proj(aX, aD), [x2, y2] = proj(pX, pD);
-      c.globalCompositeOperation = 'lighter';
-      const R = 150 * unit * bk, gl = c.createRadialGradient((x1 + x2) / 2, (y1 + y2) / 2 - 30 * unit, 0, (x1 + x2) / 2, (y1 + y2) / 2 - 30 * unit, R);
-      gl.addColorStop(0, `rgba(243,217,143,${(.3 * bk).toFixed(3)})`); gl.addColorStop(1, 'rgba(243,217,143,0)');
-      c.fillStyle = gl; c.fillRect(0, 0, W, H);
-      c.globalCompositeOperation = 'source-over';
-    }
-  },
-};
-
 // Wisdom: a saying for today (the same for everyone on a given day), copy, next; and a search over the sayings
 // by word (ignoring vowel marks and hamza forms) or by number (Arabic-Indic or Western digits).
 (() => {
@@ -767,7 +609,6 @@ S.lives = {
   },
 };
 
-
 // painted places behind the two lives
 const lvSky = (c, W, H, cols) => { const g = c.createLinearGradient(0, 0, 0, H); cols.forEach((k, i) => g.addColorStop(i / (cols.length - 1), k)); c.fillStyle = g; c.fillRect(0, 0, W, H); };
 const lvPalm = (c, x, y, h, col) => { c.strokeStyle = col; c.lineWidth = h * .035; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + h * .08, y - h * .5, x + h * .04, y - h); c.stroke(); c.fillStyle = col; for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * .5; c.beginPath(); c.moveTo(x + h * .04, y - h); c.quadraticCurveTo(x + h * .04 + Math.cos(a) * h * .3, y - h + Math.sin(a) * h * .3 - h * .05, x + h * .04 + Math.cos(a) * h * .45, y - h + Math.sin(a) * h * .45 + h * .12); c.quadraticCurveTo(x + h * .04 + Math.cos(a) * h * .25, y - h + Math.sin(a) * h * .2, x + h * .04, y - h + h * .02); c.fill(); } };
@@ -794,26 +635,6 @@ function lvKufa(c, W, H) {
   for (let i = 0; i < 9; i++) lvPalm(c, W * (.05 + i * .12), H * .84, H * (.1 + (i % 2) * .04), '#120c08');
   lvShade(c, W, H);
 }
-
-// The muttaqin, clause by clause: each line comes up bright over the lamplit niche, the list climbs, and the
-// earlier lines stay behind, dimmer, so the whole portrait builds as you scroll.
-S.mtq = {
-  init(host, st) {
-    st.cv = host.querySelector('canvas'); st.bg = null;
-    const items = [...host.querySelectorAll('#mtq-list li')], n = items.length;
-    items.forEach((li, i) => { const a = .04 + (i / n) * .9; li.dataset.fx = `o 0 1 ${f4(a)} ${f4(a + .012)} | o 1 .42 ${f4(a + .9 / n)} ${f4(a + 1.6 / n)} | y 18px 0px ${f4(a)} ${f4(a + .02)} out`; });
-    const list = host.querySelector('#mtq-list');
-    list.dataset.fx = `y 0% -${((n - 4) / n * 100).toFixed(2)}% .04 .94`;
-  },
-  frame(p, t, host, st) {
-    const cv = st.cv;
-    if (fit(cv, .6) || !st.bg) { st.bg = document.createElement('canvas'); st.bg.width = cv.width; st.bg.height = cv.height; SCENERY[3](st.bg.getContext('2d'), cv.width, cv.height, cv.height / 100); }
-    const c = cv.getContext('2d');
-    c.drawImage(st.bg, 0, 0);
-    const g = c.createLinearGradient(cv.width, 0, cv.width * .35, 0); g.addColorStop(0, 'rgba(10,9,8,.86)'); g.addColorStop(1, 'rgba(10,9,8,.2)');
-    c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
-  },
-};
 
 // Yemen: terraced mountains at sunrise. The Prophet's prayer for him comes as a wash of light from the north,
 // then Ali walks the mountain road down to the valley towns, a veiled figure with the gold disc behind the head

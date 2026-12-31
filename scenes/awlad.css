@@ -1,4 +1,4 @@
-/* أولاده: a family tree of names in light over the night (canvas). The words keep a right-hand column; the tree takes
+/* أولاده: a tree of light bearing the names, over Mecca by night and Medina by day (canvas). The words keep a right-hand column; the tree takes
    the left and centre. On phones the words sit on top over a scrim and the tree fills the lower half. */
 .awlad .stage { background: #060c11; }
 .awlad .aw-col { top: 9vh; max-width: min(100%, 30rem); }
@@ -17,3 +17,10 @@
 @media (min-width: 821px) { :root:not(.fx-on) .scene.awlad .aw-col { max-width: 30rem; margin-left: auto; margin-right: 4vw; } }
 /* Reduced motion: each stacked caption has its own panel; the scrims would darken the one above */
 :root:not(.fx-on) .awlad .aw-col::before { display: none; }
+/* Reduced motion: the picture is one screen tall and stays in view while the stacked words scroll past it */
+:root:not(.fx-on) .scene.awlad .stage { overflow: clip; }
+:root:not(.fx-on) .awlad .cv { position: sticky; inset: auto; top: 0; flex: none; height: 100vh; margin: -12vh 0 calc(12vh - 100vh - 1.2rem); }
+@media (max-width: 820px) { /* the last words end above the tree; the panels hide the names they pass over */
+  :root:not(.fx-on) .scene.awlad .stage { padding-bottom: 62vh; }
+  :root:not(.fx-on) .scene.awlad .stage .ov { background: rgba(6, 9, 18, .96); }
+}

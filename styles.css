@@ -197,7 +197,7 @@ html:not(.fx-on) .ov { position: relative; inset: auto; margin-inline: 4vw; }
 .st-q1, .st-q2 { max-width: min(100%, 40rem); }
 
 /* ---------- 3 Yawm al-Dar ---------- */
-.darsc .stage, .pairs .stage, .badrsc .stage, .uhudsc .stage, .kisasc .stage, .nahr .stage, .khsc .stage, .manz .stage, .lamp .stage, .raha .stage { background: radial-gradient(ellipse 80% 60% at 50% 45%, #1a1c14, var(--ink) 70%); }
+.darsc .stage, .badrsc .stage, .uhudsc .stage, .kisasc .stage, .nahr .stage, .khsc .stage, .manz .stage, .lamp .stage, .raha .stage { background: radial-gradient(ellipse 80% 60% at 50% 45%, #1a1c14, var(--ink) 70%); }
 .clan, .flee, .pairfield, .five { position: absolute; inset: 0; }
 .cl, .fd, .pd { position: absolute; width: 1.2vmin; height: 1.2vmin; margin: -.6vmin 0 0 -.6vmin; border-radius: 50%; background: var(--paper-dim); box-shadow: 0 0 1.2vmin rgba(230, 220, 195, .35); }
 .cl-ali, .fd-ali, .pd-ali { background: var(--gold-hi); box-shadow: 0 0 2.4vmin rgba(243, 217, 143, .9); z-index: 2; }
@@ -211,8 +211,6 @@ html:not(.fx-on) .ov { position: relative; inset: auto; margin-inline: 4vw; }
 .dar-end .qt { margin-inline: auto; }
 .pl { position: absolute; width: 3.4vmin; height: 1px; margin-left: -1.7vmin; background: rgba(185, 173, 144, .7); transform: rotate(var(--a)); }
 .pl-gold { width: 6vw; margin-left: -3vw; height: 2px; background: var(--gold-hi); box-shadow: 0 0 10px rgba(243, 217, 143, .8); }
-.pr-end { top: 8vh; bottom: auto; }
-.pr-end .qt { margin-inline: auto; }
 
 /* ---------- 6 Badr ---------- */
 .tally { position: absolute; left: 6vw; top: 22vh; width: min(44vw, 40rem); display: grid; grid-template-columns: repeat(10, 1fr); gap: 2.4vh 0; }

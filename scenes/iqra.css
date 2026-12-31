@@ -27,3 +27,8 @@
 }
 /* Play mode reads the five verses as one recitation, so show all five at once while it plays */
 html.playing .iq-ay span { opacity: 1 !important; filter: none !important; }
+/* Reduced motion: each stacked caption has its own panel, so no scrim. Wide: the words keep to the right, clear of the
+   cleft and of him. Phones: they stand above, with room left under them for the cave. */
+:root:not(.fx-on) .iqra .iq-col::before { display: none; }
+@media (min-width: 821px) { :root:not(.fx-on) .scene.iqra .iq-col { max-width: 31rem; margin-left: auto; margin-right: 4vw; } }
+@media (max-width: 820px) { :root:not(.fx-on) .scene.iqra .stage { padding-bottom: 92vw; } }

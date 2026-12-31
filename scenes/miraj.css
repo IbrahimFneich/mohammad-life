@@ -1,4 +1,4 @@
-/* الإسراء والمعراج: the words keep to a right-hand column over a soft dark scrim; the Haram, the night map, the
+/* الإسراء والمعراج: the words keep to a right-hand column over a soft dark scrim; the Haram, the land from above, the
    seven heavens and the Sidra take the left and centre. On phones the words sit on top, the light below. */
 .miraj .stage { background: #04060f; }
 .miraj .mj-col { top: 8vh; max-width: min(100%, 31rem); }
@@ -17,3 +17,5 @@
   .miraj .mj-a5 .ayah { font-size: 1.6rem; }
   .miraj .cap { font-size: 1.15rem; }
 }
+/* the still page stacks the captions: one caption's shade must not fall on the next */
+html:not(.fx-on) .miraj .mj-col::before { display: none; }
