@@ -1,6 +1,5 @@
-/* النور في الأصلاب: the lineage from Adnan to the Prophet ﷺ as a vertical thread of names (canvas); a light runs
-   down it with the scroll. Caption column on the right; the thread at 30% on wide screens, centred under the caption
-   on phones. */
+/* النور في الأصلاب: the tree of the lineage, painted on the canvas (nasab.js). Caption column on the right on wide
+   screens; on phones the caption is on top over a scrim and the tree stands below it. */
 .nasab .stage { background: #04080b; }
 .nasab .ns-q { top: 9vh; max-width: min(calc(100% - 32px), 30rem); }
 .nasab .ns-q .cap { text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 2px 22px rgba(0, 0, 0, .85); }
@@ -10,3 +9,6 @@
   .nasab .ns-q .cap { font-size: .98em; line-height: 1.85; }
   .nasab .ns-q::before { content: ""; position: absolute; z-index: -1; inset: -5vh calc(-1 * var(--gut-r)) -2rem calc(-1 * var(--gut)); background: linear-gradient(to bottom, rgba(4, 8, 11, .94) 72%, rgba(4, 8, 11, 0)); }
 }
+/* reduced motion: the words stay beside the tree, not over its names */
+@media (min-width: 821px) { :root:not(.fx-on) .scene.nasab .ns-q { max-width: 30rem; margin-left: auto; margin-right: 4vw; } }
+:root:not(.fx-on) .nasab .ns-q::before { display: none; }

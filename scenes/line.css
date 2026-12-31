@@ -1,0 +1,3 @@
+/* الأئمّة الاثنا عشر: the scene's own rules (scenes/line.js) */
+.line .ln-hp { color: #d8d0ba; } /* the resting place, readable over the paintings */
+html.en .line .ln-h .en { text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 16px rgba(0, 0, 0, .85); } /* the English lines run over the building on the left */

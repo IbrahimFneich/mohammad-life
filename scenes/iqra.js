@@ -1,236 +1,320 @@
 (() => {
-// iqra: the first revelation, inside the cave of Hira, 27 Rajab, at forty. The camera sits at the back of the small
-// granite cave; a narrow cleft on the left opens on the night sky toward Mecca (stars wheeling, far ridges, the
-// valley's lamps). The Prophet ﷺ sits in contemplation (Holy.draw 'sit', veiled, gold disc). Then light enters by the
-// cleft (Gabriel is never drawn: light only), falls onto him, and pulses five times as the five verses come (the DOM
-// carries their exact text, one line each). It settles into a steady glow while the sky in the cleft turns toward
-// dawn. Everything follows from p; t only twinkles stars and lamps, drifts motes and sways cloth.
-//   p  0   → .22  night: the cave dark, the disc glowing, stars turning in the cleft            (Nahj 192)
-//      .23 → .42  the light comes: the cleft pales, then blazes; a beam falls onto him           (al-Qummi 2:430)
+// iqra: the first revelation, inside the cave of Hira, 27 Rajab, at forty. A small gap under great fallen slabs of
+// granite; a cleft on the left looks out on the night (stars wheeling, far ridges, the lamps of Mecca far below). The
+// Prophet ﷺ sits in contemplation (Holy.draw 'sit'). Then light enters by the cleft (Gabriel is never drawn: light
+// only), strikes the floor and the near rock, and pulses five times as the five verses come (the DOM carries their
+// exact text). It settles while the sky in the cleft turns to the first dawn. All of it follows from p; t only
+// twinkles stars and lamps and drifts the motes.
+//   p  0   → .22  night: the disc's own light on the rock, stars turning in the cleft           (Nahj 192)
+//      .23 → .42  the light comes: the cleft pales, then blazes; the shaft falls across him      (al-Qummi 2:430)
 //      .44 → .72  five pulses of light, one per verse                                           (al-'Alaq 1–5)
-//      .72 → 1    the light settles; the cave stays lit; outside the night turns toward dawn    (Masar al-Shi'a 59)
-// World units: a 1600 × 1000 box (the rock runs on past it); the camera covers the screen and keeps the cleft and
-// him to the left of the caption column. The granite is painted twice into offscreen canvases (night, lit by the
-// cleft) when the size changes; a frame cross-fades them and adds the light on top.
-const VW = 1600, VH = 1000;
-// the cleft: a ragged gap between two blocks, narrow at the top, leaning, its edges broken
-const SL = [], SR = [];
-{ const R = rng(913);
-  for (let i = 0; i <= 9; i++) {
-    const v = 64 + i * 550 / 9, u = i / 9, cx = 336 - u * 60, hw = 6 + 62 * u ** .9 * (1 - .2 * u ** 8);
-    SL.push([cx - hw * (.72 + R() * .5) - (i % 3 === 1 ? 9 : 0), v + (R() - .5) * 22]);
-    SR.push([cx + hw * (.72 + R() * .5) + (i % 3 === 2 ? 9 : 0), v + (R() - .5) * 22]);
-  }
-  SL[9][1] = SR[9][1] = 614; SL[0][1] = SR[0][1] = 64; }
-const SLIT = [...SL, ...SR.slice().reverse()];
-const SC = [318, 330]; // where the light stands in the cleft
-const HZ = 470; // the horizon seen through the cleft
-const PRO = { x: 720, y: 874, h: 520 };
-const PK = [.455, .515, .575, .635, .695]; // the five verses (the DOM lines reveal at the same p)
-const R0 = rng(4051);
-const STARS = Array.from({ length: 1100 }, () => ({ R: 1470 + R0() * 720, a: (R0() - .5) * .9, r: .45 + R0() ** 3 * 1.9, al: .3 + R0() * .7, sp: .5 + R0() * 2, ph: R0() * TAU, warm: R0() < .14 }));
-const MILKY = Array.from({ length: 46 }, (_, i) => ({ a: -.45 + i / 45 * .9, dr: (R0() - .5) * 90, s: 40 + R0() * 70, al: .03 + R0() * .05 }));
-const LAMPS = Array.from({ length: 34 }, () => ({ x: 236 + R0() * 150, y: 528 + R0() * 34, a: .35 + R0() * .6, ph: R0() * TAU, r: .7 + R0() * 1.1 }));
-const MOTES = Array.from({ length: 150 }, () => ({ u: R0(), v: R0() - .5, sp: .006 + R0() * .02, ph: R0() * TAU, r: .6 + R0() * 1.8 }));
-// the granite: [x, y, rx, ry, rot, tone] back to front; tone darkens the nearer masses
-const ROCKS = [
-  [330, -40, 360, 150, .05, .9], [60, 330, 300, 430, .05, 1], [560, 300, 210, 270, -.15, 1], [840, 440, 250, 230, .1, 1],
-  [1140, 450, 290, 250, -.1, 1], [1450, 430, 270, 290, .15, 1], [1010, 90, 560, 210, -.07, .85], [1560, 120, 430, 250, .1, .85],
-  [240, 650, 210, 120, .05, .95], [1780, 520, 300, 460, 0, .8], [-200, 760, 260, 300, 0, .8],
-];
-const FRONT = [[-60, 1000, 340, 190, .2, .6], [1720, 1020, 430, 200, -.1, .6], [760, 1100, 560, 120, 0, .6], [60, -150, 470, 220, .1, .6], [1300, -170, 620, 220, -.08, .6]];
-const FLOOR = [[-400, 700], [-100, 690], [236, 640], [420, 690], [700, 762], [1000, 742], [1300, 726], [1900, 704], [2100, 704], [2100, 1300], [-400, 1300]];
-const lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+//      .72 → 1    the light settles; outside the night turns toward dawn                         (Masar al-Shi'a 59)
+// The rock is a true solid: every slab is a convex block in metres (x right, y up, z into the cave) and the cave is
+// ray-cast once per canvas size into four stills: the night, the light, the dawn, and the lit air of the shaft. A
+// frame only blends those stills. The casting (quarry, below) runs in a Worker, first coarse, then finer; where no
+// Worker can be made, or it stays silent, it runs here in short slices between frames. Until the first cast lands a plain dark rock tone
+// stands behind him.
 const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
-const hexc = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
-const poly = (g, pts) => { g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); };
+const mixc = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+const sprite = (stops, n = 128) => {
+  const c = mk(n, n), g = c.getContext('2d'), q = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+  stops.forEach(([o, s]) => q.addColorStop(o, s)); g.fillStyle = q; g.fillRect(0, 0, n, n); return c;
+};
+const PK = [.455, .515, .575, .635, .695]; // the five verses (the DOM lines reveal at the same p)
 
-// the camera: cover the screen; the Prophet at .42 of the width (wide) or .64 (phones, the cave in the lower half)
-function camOf(w, h) {
-  if (w >= 820 || w > h * 1.05) { const s = Math.max(w / VW, h / VH); return { s, ox: w * .42 - PRO.x * s, oy: (h - VH * s) / 2, wide: true }; }
-  const s = w / 880; return { s, ox: w * .62 - PRO.x * s, oy: h - 975 * s, wide: false };
+// All that casts the cave, in one function that leans on nothing outside its arguments: its own text is the Worker's code
+function quarry(TAU, c01, mix) {
+// core.js's rng is a plain LCG: points placed with it fall on a lattice, so this scene has its own generator
+const gen = (s) => () => { s = s + 0x6d2b79f5 | 0; let q = Math.imul(s ^ s >>> 15, 1 | s); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; };
+
+// ---------- smooth noise in space ----------
+const LAT = new Float32Array(4096); { const r = gen(77); for (let i = 0; i < 4096; i++) LAT[i] = r() * 2 - 1; }
+function noise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z); let u = x - xi, v = y - yi, w = z - zi;
+  u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w);
+  const h0 = Math.imul(xi, 73) + Math.imul(yi, 1181) + Math.imul(zi, 2917), h1 = h0 + 1181, h2 = h0 + 2917, h3 = h2 + 1181;
+  const a = LAT[h0 & 4095], b = LAT[h1 & 4095], c = LAT[h2 & 4095], d = LAT[h3 & 4095];
+  const e = a + (LAT[h0 + 73 & 4095] - a) * u, f = b + (LAT[h1 + 73 & 4095] - b) * u, g = c + (LAT[h2 + 73 & 4095] - c) * u, h = d + (LAT[h3 + 73 & 4095] - d) * u;
+  const m = e + (f - e) * v; return m + (g + (h - g) * v - m) * w;
 }
-// a granite block: a chunky polygon, squarish, its faces flattened
-function outline(b, R) {
-  const [x, y, rx, ry, rot] = b, n = 12 + (R() * 6 | 0), pts = [], ph = [R() * TAU, R() * TAU];
-  for (let i = 0; i < n; i++) {
-    const a = (i + (R() - .5) * .5) / n * TAU, c = Math.cos(a), s = Math.sin(a);
-    const k = 1 + .08 * Math.sin(a * 3 + ph[0]) + .05 * Math.sin(a * 5 + ph[1]) + (R() - .5) * .07;
-    const lx = Math.sign(c) * Math.abs(c) ** .86 * rx * k, ly = Math.sign(s) * Math.abs(s) ** .86 * ry * k;
-    pts.push([x + lx * Math.cos(rot) - ly * Math.sin(rot), y + lx * Math.sin(rot) + ly * Math.cos(rot)]);
+// the relief of the granite in metres: broad swells, then pits
+const relief = (x, y, z) => {
+  return .085 * noise(x * 1.9, y * 1.9, z * 1.9) + .042 * noise(x * 4.7, y * 4.7 + 3, z * 4.7) + .02 * noise(x * 11, y * 11, z * 11 + 5) + .009 * noise(x * 27, y * 27, z * 27);
+};
+
+// granite breaks in flat faces: space is cut into rough cells, each with a tilt of its own. Sets TL to the tilt at a
+// point and returns how near the crack to the next cell is (0 in the crack)
+const TL = [0, 0, 0];
+function facet(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z); let a = 9, b = 9, n = 0;
+  for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) {
+    const h = Math.imul(xi + i, 73) + Math.imul(yi + j, 1181) + Math.imul(zi + k, 2917);
+    const d = (xi + i + .5 + .48 * LAT[h & 4095] - x) ** 2 + (yi + j + .5 + .48 * LAT[h + 11 & 4095] - y) ** 2 + (zi + k + .5 + .48 * LAT[h + 29 & 4095] - z) ** 2;
+    if (d < a) { b = a; a = d; n = h; } else if (d < b) b = d;
   }
-  return pts;
-}
-const GRAN = hexc('#2f2824'), DEEP = hexc('#0a090b'), STAR = hexc('#4a5878'), WARM = hexc('#e2954a'), HOT = hexc('#ffdc96');
-const RED = [74, 50, 40], GREY = [54, 54, 60];
-// one block, painted for the night (mode 0) or for the light from the cleft (mode 1): a rounded mass, lit on the side
-// that faces the cleft, its edges turning away into shadow, its face broken by a few planes, grain and cracks
-function block(g, pts, tone, mode, R, k) {
-  let cx = 0, cy = 0; pts.forEach(([x, y]) => { cx += x; cy += y; }); cx /= pts.length; cy /= pts.length;
-  let rad = 0; pts.forEach(([x, y]) => { rad = Math.max(rad, Math.hypot(x - cx, y - cy)); });
-  const dx = SC[0] - cx, dy = SC[1] - cy, dist = Math.hypot(dx, dy) || 1, ux = dx / dist, uy = dy / dist;
-  const fall = 1 / (1 + ((Math.max(0, dist - rad * .5)) / 420) ** 2);
-  const base = lerp3(lerp3(DEEP, GRAN, tone), R() < .5 ? RED : GREY, .3 * tone);
-  const near = mode ? lerp3(base, lerp3(WARM, HOT, fall * .45), Math.min(.86, fall * 1.1) * tone) : lerp3(base, STAR, .3 * fall * tone);
-  const far = mode ? lerp3(lerp3(base, DEEP, .45), WARM, .05) : lerp3(base, DEEP, .5);
-  const path = new Path2D(); poly(path, pts);
-  g.save(); // its shadow on the rock behind, thrown away from the light
-  g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 50 * k; g.shadowOffsetX = -ux * 22 * k; g.shadowOffsetY = -uy * 22 * k;
-  g.fillStyle = rgb(far); g.fill(path); g.restore();
-  let q = g.createRadialGradient(cx + ux * rad * .5, cy + uy * rad * .5, rad * .05, cx + ux * rad * .3, cy + uy * rad * .3, rad * 1.4);
-  q.addColorStop(0, rgb(near)); q.addColorStop(.45, rgb(lerp3(near, far, .45))); q.addColorStop(1, rgb(far));
-  g.fillStyle = q; g.fill(path);
-  g.save(); g.clip(path);
-  // planes: a few faces a little lighter or darker, and the short creases between them
-  for (let i = 0, n = 1 + (R() * 2 | 0); i < n; i++) {
-    const a = R() * TAU, o = (R() - .5) * rad, nx = Math.cos(a), ny = Math.sin(a), px = cx + nx * o, py = cy + ny * o;
-    const tx = -ny * rad * 3, ty = nx * rad * 3, lit = nx * ux + ny * uy > 0;
-    g.beginPath(); g.moveTo(px - tx, py - ty); g.lineTo(px + tx, py + ty); g.lineTo(px + tx + nx * rad * 3, py + ty + ny * rad * 3); g.lineTo(px - tx + nx * rad * 3, py - ty + ny * rad * 3); g.closePath();
-    g.fillStyle = lit && mode ? `rgba(255,210,150,${(.04 + R() * .06) * fall})` : `rgba(0,0,0,${.06 + R() * .09})`; g.fill();
-    const l0 = (R() - .5) * rad * .8, l1 = l0 + rad * (.35 + R() * .5), ex = -ny, ey = nx;
-    g.beginPath(); g.moveTo(px + ex * l0, py + ey * l0); g.quadraticCurveTo(px + ex * (l0 + l1) / 2 + nx * 6, py + ey * (l0 + l1) / 2 + ny * 6, px + ex * l1, py + ey * l1);
-    g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1.3; g.stroke();
-  }
-  // granite grain: speckles of dark mica and pale feldspar
-  const N = Math.min(1800, rad * rad / 45 | 0);
-  for (let i = 0; i < N; i++) {
-    const x = cx + (R() - .5) * rad * 2, y = cy + (R() - .5) * rad * 2, s = .8 + R() * 1.9, dk = R() < .6;
-    g.fillStyle = dk ? `rgba(0,0,0,${.2 + R() * .25})` : (mode ? `rgba(255,222,180,${(.04 + R() * .1) * (.25 + fall)})` : `rgba(190,200,225,${.03 + R() * .06})`);
-    g.fillRect(x, y, s, s);
-  }
-  for (let i = 0, n = R() * 2.2 | 0; i < n; i++) { // cracks, with a lit lip on the side toward the cleft
-    let x = cx + (R() - .5) * rad, y = cy + (R() - .5) * rad, a = R() * TAU; const P = [[x, y]];
-    for (let j = 0; j < 8; j++) { a += (R() - .5) * 1.2; x += Math.cos(a) * rad * .1; y += Math.sin(a) * rad * .1; P.push([x, y]); }
-    g.beginPath(); P.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1.8; g.stroke();
-    if (mode) { g.beginPath(); P.forEach(([x, y], j) => (j ? g.lineTo(x + ux * 2.2, y + uy * 2.2) : g.moveTo(x + ux * 2.2, y + uy * 2.2))); g.strokeStyle = `rgba(255,214,160,${.22 * fall})`; g.lineWidth = 1; g.stroke(); }
-  }
-  // the edges turn away into shadow: a soft dark band inside the outline
-  g.filter = `blur(${Math.max(1, 14 * k)}px)`; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 64; g.stroke(path); g.filter = 'none';
-  g.restore();
-  for (let i = 0; i < pts.length; i++) { // the rim that faces the cleft catches its light
-    const a = pts[i], b = pts[(i + 1) % pts.length], ex = b[0] - a[0], ey = b[1] - a[1], L = Math.hypot(ex, ey) || 1;
-    let nx = ey / L, ny = -ex / L; if (nx * (a[0] - cx) + ny * (a[1] - cy) < 0) { nx = -nx; ny = -ny; }
-    const f = nx * ux + ny * uy;
-    if (f < .2) continue;
-    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]);
-    g.strokeStyle = mode ? `rgba(255,220,160,${Math.min(.7, f * fall * .85 * tone)})` : `rgba(150,170,215,${f * fall * .2 * tone})`;
-    g.lineWidth = mode ? 2 : 1.2; g.stroke();
-  }
-}
-function paint(g, C, cs, mode) {
-  const k = cs * C.s, R = rng(77);
-  g.setTransform(k, 0, 0, k, cs * C.ox, cs * C.oy);
-  const hole = new Path2D(); hole.rect(-600, -800, 2900, 2300); poly(hole, SLIT);
-  g.save(); g.clip(hole, 'evenodd');
-  g.fillStyle = rgb(mode ? lerp3(DEEP, GRAN, .25) : DEEP); g.fillRect(-600, -800, 2900, 2300);
-  // the floor: a sloping slab, its top turned up to the light, darkest where it meets the wall
-  const fp = new Path2D(); poly(fp, FLOOR);
-  g.save(); g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 50 * k; g.shadowOffsetY = -12 * k; g.fillStyle = rgb(DEEP); g.fill(fp); g.restore();
-  let q = g.createLinearGradient(0, 640, 0, 1050);
-  if (mode) { q.addColorStop(0, rgb(lerp3(GRAN, WARM, .3))); q.addColorStop(.35, rgb(lerp3(GRAN, WARM, .12))); q.addColorStop(1, rgb(lerp3(DEEP, GRAN, .4))); }
-  else { q.addColorStop(0, rgb(lerp3(GRAN, STAR, .14))); q.addColorStop(.4, rgb(lerp3(DEEP, GRAN, .65))); q.addColorStop(1, rgb(DEEP)); }
-  g.fillStyle = q; g.fill(fp);
-  g.save(); g.clip(fp);
-  if (mode) { // where the beam lands, the floor is brightest
-    q = g.createRadialGradient(620, 840, 10, 620, 840, 560); q.addColorStop(0, 'rgba(255,214,150,.42)'); q.addColorStop(.5, 'rgba(255,214,150,.12)'); q.addColorStop(1, 'rgba(255,214,150,0)');
-    g.fillStyle = q; g.fillRect(0, 600, 1400, 500);
-  }
-  for (let i = 0; i < 22; i++) { // strata: short broken ledges
-    const y = 700 + R() * 330, x0 = -300 + R() * 2100, L = 120 + R() * 380;
-    g.beginPath(); g.moveTo(x0, y);
-    for (let x = x0; x <= x0 + L; x += 40) g.lineTo(x, y + Math.sin(x * .01 + i) * 5 + (R() - .5) * 5);
-    g.strokeStyle = `rgba(0,0,0,${.2 + R() * .25})`; g.lineWidth = 1.2 + R() * 1.6; g.stroke();
-  }
-  for (let i = 0; i < 2800; i++) { const x = -300 + R() * 2300, y = 640 + R() * 460, s = .8 + R() * 1.9; g.fillStyle = R() < .6 ? `rgba(0,0,0,${.16 + R() * .25})` : (mode ? `rgba(255,222,180,${.05 + R() * .09})` : `rgba(180,190,215,${.03 + R() * .05})`); g.fillRect(x, y, s, s); }
-  g.beginPath(); FLOOR.slice(0, 9).forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y)));
-  g.filter = `blur(${Math.max(1, 18 * k)}px)`; g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 80; g.stroke(); g.filter = 'none';
-  g.restore();
-  ROCKS.forEach((b) => block(g, outline(b, R), b[5], mode, R, k)); // the blocks stand on the floor
-  for (let i = 0; i < 30; i++) { // stones on the floor
-    const x = -100 + R() * 1900; if (Math.abs(x - PRO.x) < 230) continue;
-    const y = 750 + R() * 250, r = 10 + R() * 34 * (y / 900);
-    block(g, outline([x, y, r * 1.4, r * .75, (R() - .5) * .4], R), .8, mode, R, k);
-  }
-  FRONT.forEach((b) => block(g, outline(b, R), b[5], mode, R, k));
-  if (mode) { // the light thins with distance from the cleft: the far side of the cave keeps its dark
-    q = g.createRadialGradient(SC[0], SC[1] + 200, 200, SC[0], SC[1] + 200, 1500);
-    q.addColorStop(0, 'rgba(8,6,6,0)'); q.addColorStop(.55, 'rgba(8,6,6,.3)'); q.addColorStop(1, 'rgba(8,6,6,.7)');
-    g.fillStyle = q; g.fillRect(-600, -800, 2900, 2300);
-  }
-  g.restore();
-  // the cleft's own wall, seen edge-on inside its right side, and its sill
-  const jamb = [...SR.map(([x, y]) => [x + 1, y]), ...SR.slice().reverse().map(([x, y], i) => [x - 9 - 7 * Math.sin(i * .9), y + 4])];
-  q = g.createLinearGradient(260, 0, 390, 0);
-  q.addColorStop(0, rgb(mode ? lerp3(GRAN, HOT, .8) : lerp3(DEEP, STAR, .3))); q.addColorStop(1, rgb(mode ? lerp3(GRAN, WARM, .45) : DEEP));
-  g.beginPath(); poly(g, jamb); g.fillStyle = q; g.fill();
-  g.beginPath(); g.moveTo(SL[9][0] - 4, 616); g.lineTo(SR[9][0] + 4, 616); g.lineTo(SR[8][0] - 2, 598); g.lineTo(SL[8][0] + 6, 600); g.closePath();
-  g.fillStyle = rgb(mode ? lerp3(GRAN, HOT, .55) : lerp3(DEEP, STAR, .22)); g.fill();
-  g.beginPath(); poly(g, SLIT); g.strokeStyle = mode ? 'rgba(255,232,190,.55)' : 'rgba(140,160,205,.3)'; g.lineWidth = mode ? 1.6 : 1.2; g.stroke();
-}
-function build(st, w, h, d, C) {
-  const cs = Math.min(d, Math.sqrt(3.4e6 / (w * h)));
-  const mk = () => { const c = document.createElement('canvas'); c.width = Math.ceil(w * cs); c.height = Math.ceil(h * cs); return c; };
-  st.rk = [mk(), mk()];
-  st.rk.forEach((c, m) => paint(c.getContext('2d'), C, cs, m));
-  st.key = `${w}x${h}x${d}`;
+  const e = c01((Math.sqrt(b) - Math.sqrt(a)) / .09);
+  TL[0] = LAT[n + 41 & 4095] * e; TL[1] = LAT[n + 53 & 4095] * e; TL[2] = LAT[n + 67 & 4095] * e; return e;
 }
 
-// the sky in the cleft: night to dawn, stars wheeling, far ridges and Mecca's lamps; the light washes it white
-function sky(g, p, t, dawn, glare) {
-  g.save(); g.beginPath(); poly(g, SLIT); g.clip();
-  const N = [hexc('#02040a'), hexc('#07101f'), hexc('#111c2e')], D = [hexc('#101d3b'), hexc('#34426e'), hexc('#d9946a')];
-  let q = g.createLinearGradient(0, 40, 0, HZ + 10);
-  q.addColorStop(0, rgb(lerp3(N[0], D[0], dawn))); q.addColorStop(.6, rgb(lerp3(N[1], D[1], dawn))); q.addColorStop(1, rgb(lerp3(N[2], D[2], dawn)));
-  g.fillStyle = q; g.fillRect(200, 40, 220, 600);
-  const rot = (p - .5) * .32, sa = c01(1 - dawn * 1.15) * (1 - .9 * glare);
-  if (sa > .01) {
-    g.globalCompositeOperation = 'lighter';
-    for (const m of MILKY) { // the faint band of the galaxy
-      const a = m.a + rot, R = 1760 + m.dr + 220 * Math.sin(m.a * 5), x = 300 + R * Math.sin(a), y = -1500 + R * Math.cos(a);
-      if (x < 160 || x > 460 || y > HZ + 60) continue;
-      const gq = g.createRadialGradient(x, y, 0, x, y, m.s); gq.addColorStop(0, `rgba(170,180,215,${m.al * sa})`); gq.addColorStop(1, 'rgba(170,180,215,0)');
-      g.fillStyle = gq; g.fillRect(x - m.s, y - m.s, m.s * 2, m.s * 2);
-    }
-    for (const s of STARS) {
-      const a = s.a + rot, x = 300 + s.R * Math.sin(a), y = -1500 + s.R * Math.cos(a);
-      if (x < 230 || x > 390 || y > HZ) continue;
-      const al = s.al * sa * (.6 + .4 * Math.sin(t * s.sp + s.ph)) * c01((HZ - y) / 60);
-      g.fillStyle = s.warm ? `rgba(255,214,170,${al})` : `rgba(235,238,255,${al})`;
-      g.beginPath(); g.arc(x, y, s.r, 0, TAU); g.fill();
-    }
-    g.globalCompositeOperation = 'source-over';
+// ---------- the rock: convex blocks as lists of planes n·x ≤ d ----------
+// [x, y, z, half width, half height, half depth, yaw°, pitch°, roll°, seed, chamfer]; yaw swings the block's depth to the left
+const D2R = Math.PI / 180;
+function block([x, y, z, hx, hy, hz, yaw = 0, pit = 0, rol = 0, seed = 1, ch = .8]) {
+  const r = gen(seed * 991), h = [hx, hy, hz], cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R), cp = Math.cos(pit * D2R), sp = Math.sin(pit * D2R), cr = Math.cos(rol * D2R), sr = Math.sin(rol * D2R);
+  const turn = ([a, b, c]) => { const a1 = a * cr - b * sr, b1 = a * sr + b * cr, b2 = b1 * cp - c * sp, c2 = b1 * sp + c * cp; return [a1 * cy - c2 * sy, b2, a1 * sy + c2 * cy]; };
+  const pl = [];
+  const add = (n, d) => { const w = turn(n); pl.push(w[0], w[1], w[2], d + w[0] * x + w[1] * y + w[2] * z); };
+  for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const n = [(r() - .5) * .16, (r() - .5) * .16, (r() - .5) * .16]; n[i] = s; const l = Math.hypot(...n); add(n.map((v) => v / l), h[i]); }
+  for (let i = 0; i < 9; i++) { // the corners and edges broken off
+    const n = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1].map((v, j) => (Math.sign(v) * (.25 + Math.abs(v))) / Math.sqrt(h[j])); if (i % 3 < 2) n[i % 2 ? 1 : 2] *= .15;
+    const l = Math.hypot(...n), m = n.map((v) => v / l); add(m, (Math.abs(m[0]) * hx + Math.abs(m[1]) * hy + Math.abs(m[2]) * hz) * (ch - .1 + r() * .2));
   }
-  // the ridges beyond, and the valley of Mecca with its lamps
-  const ridge = (y0, amp, f, ph, col) => {
-    g.beginPath(); g.moveTo(200, 700);
-    for (let x = 200; x <= 420; x += 4) g.lineTo(x, y0 - amp * (.6 * Math.sin(x * f + ph) + .4 * Math.sin(x * f * 2.7 + ph * 1.3)));
-    g.lineTo(420, 700); g.closePath(); g.fillStyle = col; g.fill();
+  return { x, y, z, R2: hx * hx + hy * hy + hz * hz, pl: Float64Array.from(pl), n: pl.length / 4, bev: Math.min(.3, .32 * Math.min(hx, hy, hz)), tone: .82 + r() * .36, red: r() };
+}
+// The cleft leads out to the left and back, the way the light comes in: both its walls are turned to that line.
+const CAVE = [
+  [-5.05, 2.5, 5.62, 2.2, 3.9, .5, 44, 0, -4, 3, .96], [-.95, 2.5, 8.65, 1.95, 3.9, .5, 44, 0, 8, 4, .96], // the two masses either side of the cleft
+  [.35, 1.6, 8.3, 1.3, 3.2, .6, 6, 6, -7, 32, .88], [-2.0, .35, 7.1, .5, .75, .42, 30, 0, 14, 33, .76], // the slab behind him, a stone at the foot of the cleft
+  [-3.42, 3.0, 6.75, .46, .5, .42, 30, 8, 20, 34, .74], // a stone jutting into the cleft
+  [-3.5, -.25, 7.05, 1.7, .78, .8, 24, 4, -4, 5, .86], // its sill
+  [-3.4, 5.9, 6.6, 3.2, 1.0, 1.7, 10, 0, 6, 31, .85], // the stone wedged above it
+  [1.9, 4.25, 5.6, 6.2, .85, 3.3, -6, -5, -13, 6, .9], // the great fallen slab: the roof
+  [1.95, 1.5, 7.3, 1.35, 2.5, .8, -14, 8, 17, 7, .86], [4.5, 1.7, 6.4, 1.7, 2.9, .9, -34, 6, -8, 8, .86], [6.4, 1.2, 4.3, 1.3, 2.9, 1.5, -58, 0, 5, 9, .86],
+  [-5.6, 1.0, 4.1, 1.2, 1.9, 1.3, 40, 0, -10, 10, .82],
+  [2.75, .3, 5.55, .92, .62, .66, -22, 0, 8, 11, .74], [3.9, .2, 4.4, .7, .5, .55, 15, 0, -6, 12, .72], [1.05, .12, 6.35, .5, .34, .42, 30, 0, 5, 13, .74],
+  [-3.95, .2, 5.0, .62, .46, .52, 12, 0, 9, 14, .72], [-2.35, .05, 5.95, .36, .24, .3, 40, 0, -5, 15, .74],
+  [.1, -.38, 4.85, 2.7, .44, 1.95, 12, 1.5, .8, 16, .92], [3.1, -.38, 3.6, 2.2, .44, 1.2, -20, 0, -1.5, 17, .92], [-3.3, -.38, 3.7, 1.7, .43, 1.1, 33, 0, 1.5, 18, .9], // the floor's own slabs
+  [1.35, .08, 4.3, .17, .12, .15, 20, 0, 9, 19, .74], [1.72, .06, 4.55, .1, .08, .1, 60, 0, 0, 20, .74], [-1.95, .07, 4.45, .15, .11, .13, 50, 0, -8, 21, .74], [2.1, .07, 3.75, .13, .1, .12, 10, 0, 5, 22, .74], [-1.6, .04, 3.6, .09, .07, .08, 0, 0, 0, 23, .74], [.75, .05, 3.35, .1, .07, .09, 30, 0, 0, 24, .74],
+];
+const NEARW = [[-2.35, -.12, 2.5, .95, .62, .5, 24, 0, 12, 41, .76], [2.75, -.25, 2.6, 1.1, .66, .55, -20, 0, -9, 42, .76], [-2.7, 3.55, 2.9, 1.7, .8, .6, 16, 0, -13, 43, .8]];
+const NEARP = [[-1.35, -.35, 2.7, .75, .5, .4, 20, 0, 12, 41, .76], [1.5, -.42, 2.7, .7, .52, .4, -20, 0, -10, 42, .76]];
+const CLEFT = [-3.02, 2.1, 7.2]; // the middle of the gap
+const LD = (() => { const v = [-2.65, 1.85, 2.75], l = Math.hypot(...v); return v.map((a) => a / l); })(); // toward the light outside
+const SKYP = [[-3.45, .95], [-3.4, 1.55], [-3.35, 2.15], [-3.3, 2.8], [-3.25, 3.5]].map(([x, y]) => [x - .15, y, 7.75]); // the gap as a lamp: points up its height
+const MAN = { x: -.55, z: 4.6, h: 1.72 };
+
+// the camera: at the back of the cave, a seated man's eye. Wide: he sits left of the middle, the words on the right.
+// Tall: the same place from further back, the cave in the lower half.
+function camOf(W, H) {
+  if (W >= H * .8) { const F = Math.min(Math.max(H * 1.06, W * .63), W * .72); return { tall: false, F, cx: W * .5, cy: H * .565, y: 1.35, z: 0 }; }
+  const F = Math.min(W * 1.42, H * .66); return { tall: true, F, cx: W * .79, cy: H * .715, y: 1.35, z: -.2 };
+}
+
+// ---------- the cast ----------
+// Paints W × H at `q` pixels per canvas pixel; a generator, so the caller chooses how long to stay in it.
+function* cast(W, H, q, C, rocks, near) {
+  const BW = Math.ceil(W * q), BH = Math.ceil(H * q), B = rocks.map(block), nb = B.length;
+  const img = [0, 1, 2].map(() => new ImageData(BW, BH)), dep = new Float32Array(BW * BH), r = gen(5);
+  let HB = -1; // the block the last ray met; -2 the floor
+  const T0 = (o0, o1, o2, d0, d1, d2, tmax, any) => { // the nearest hit along a ray
+    let best = tmax; HB = -1;
+    if (d1 < -1e-6 && !any) { const tf = -o1 / d1; if (tf > .001 && tf < best) { best = tf; HB = -2; } }
+    for (let i = 0; i < nb; i++) {
+      const b = B[i], ex = b.x - o0, ey = b.y - o1, ez = b.z - o2, m = ex * d0 + ey * d1 + ez * d2, e2 = ex * ex + ey * ey + ez * ez;
+      if (e2 - m * m > b.R2 || (m < 0 && e2 > b.R2)) continue;
+      const P = b.pl; let t0 = 0, t1 = best;
+      for (let k = 0, n = b.n * 4; k < n; k += 4) {
+        const dn = P[k] * d0 + P[k + 1] * d1 + P[k + 2] * d2, s = P[k + 3] - P[k] * o0 - P[k + 1] * o1 - P[k + 2] * o2;
+        if (dn < 0) { const t = s / dn; if (t > t0) t0 = t; } else if (s < 0) { t1 = -1; break; } else if (dn > 0) { const t = s / dn; if (t < t1) t1 = t; }
+        if (t0 >= t1) break;
+      }
+      if ((any || t0 > .001) && t0 < t1) { // a point already inside another block is in its dark
+        best = t0; HB = i; if (any) return best; }
+    }
+    return best;
   };
-  ridge(HZ + 6, 12, .03, 1.2, rgb(lerp3(hexc('#141c2a'), hexc('#5a5068'), dawn)));
-  ridge(HZ + 34, 16, .045, 3.1, rgb(lerp3(hexc('#0c111b'), hexc('#3a3448'), dawn)));
-  for (const l of LAMPS) {
-    const a = l.a * (.7 + .3 * Math.sin(t * 1.4 + l.ph)) * (1 - .7 * dawn) * (1 - glare);
-    if (a < .02) continue;
-    g.fillStyle = `rgba(255,200,120,${a})`; g.beginPath(); g.arc(l.x, l.y, l.r, 0, TAU); g.fill();
+  const free = (x, y, z, d0, d1, d2, L) => { T0(x, y, z, d0, d1, d2, L, true); return HB === -1; };
+  const inBeam = (x, y, z, j0 = 0, j1 = 0) => { // does the light outside reach this point through the cleft
+    const s = (7.7 - z) / LD[2], cx = x + (LD[0] + j0) * s, cy = y + (LD[1] + j1) * s;
+    return s > 0 && cx > -5.2 && cx < -2.5 && cy > .1 && cy < 5.2 && free(x, y, z, LD[0] + j0, LD[1] + j1, LD[2], s + 1.6);
+  };
+  const enc = new Uint8ClampedArray(4096); for (let i = 0; i < 4096; i++) enc[i] = 255 * Math.pow(1 - Math.exp(-i / 4096 * 6), 1 / 2.2) + .5;
+  const DISC = [MAN.x, .86, MAN.z - .25], POOL = [-.7, .45, 4.3];
+  for (let py = 0; py < BH; py++) {
+    for (let px = 0; px < BW; px++) {
+      if (!(px & 31)) yield;
+      const i = py * BW + px, i4 = i * 4, X0 = (px + .5) / q - C.cx, Y0 = C.cy - (py + .5) / q, F = C.F;
+      // the edges of broken rock are never ruled lines: the eye's ray is bent a little by the noise
+      const nu = X0 / F, nv = Y0 / F;
+      const d0 = nu + .0075 * noise(nu * 17, nv * 17, near) + .001 * noise(nu * 60, nv * 60, 3), d1 = nv + .0075 * noise(nu * 17, nv * 17, 7 + near) + .001 * noise(nu * 60, nv * 60, 9), l = Math.hypot(d0, d1, 1);
+      const e0 = d0 / l, e1 = d1 / l, e2 = 1 / l;
+      const tt = T0(0, C.y, C.z, e0, e1, e2, 40, false);
+      const x = e0 * tt, y = C.y + e1 * tt, z = C.z + e2 * tt;
+      if (near ? HB < 0 : HB === -1 || (HB === -2 && z > 8.2)) { dep[i] = 12; const xw = d0 * (7.4 - C.z); if (!near && !(xw > -5 && xw < -2.2)) for (const g of img) g.data[i4 + 3] = 255; continue; }
+      dep[i] = tt;
+      let n0 = 0, n1 = 1, n2 = 0, tone = .95, red = .4;
+      if (HB >= 0) { // the face, its edges worn round
+        const b = B[HB], P = b.pl; n1 = 0; tone = b.tone; red = b.red;
+        for (let k = 0; k < b.n * 4; k += 4) { const s = P[k + 3] - P[k] * x - P[k + 1] * y - P[k + 2] * z; if (s < b.bev) { const w = (1 - Math.max(0, s) / b.bev) ** 2; n0 += P[k] * w; n1 += P[k + 1] * w; n2 += P[k + 2] * w; } }
+        const m = Math.hypot(n0, n1, n2) || 1; n0 /= m; n1 /= m; n2 /= m;
+      }
+      const ox = x + n0 * .012, oy = y + n1 * .012, oz = z + n2 * .012, bump = 1.15 - .55 * c01(n1 * 2 - 1);
+      { const h = Math.max(.012, .7 * tt / (F * q)), a = relief(x, y, z), g0 = (relief(x + h, y, z) - a) / h, g1 = (relief(x, y + h, z) - a) / h, g2 = (relief(x, y, z + h) - a) / h, gn = g0 * n0 + g1 * n1 + g2 * n2;
+        n0 -= bump * (g0 - gn * n0); n1 -= bump * (g1 - gn * n1); n2 -= bump * (g2 - gn * n2); const m = Math.hypot(n0, n1, n2); n0 /= m; n1 /= m; n2 /= m; }
+      const wx = x + .1 * noise(x * 2.3, y * 2.3, z * 2.3) + .22 * y, wy = y + .1 * noise(x * 2.3 + 7, y * 2.3, z * 2.3) - .25 * x, crack = facet(wx * 1.15, wy * .6, z * 1.15);
+      n0 += .55 * TL[0]; n1 += .55 * TL[1]; n2 += .55 * TL[2]; facet(wx * 3.1, wy * 2, z * 3.1); n0 += .34 * TL[0]; n1 += .34 * TL[1]; n2 += .34 * TL[2];
+      { const m = Math.hypot(n0, n1, n2); n0 /= m; n1 /= m; n2 /= m; }
+      // how closed in the place is
+      let ao = 0;
+      for (let k = 0; k < 5; k++) {
+        const a = (k + r()) / 5 * TAU, u = .25 + .7 * r(), v = Math.sqrt(1 - u * u), a0 = Math.cos(a) * v, a1 = Math.sin(a) * v, s = n2 >= 0 ? 1 : -1, w = -1 / (s + n2), bb = n0 * n1 * w;
+        const v0 = (1 + s * n0 * n0 * w) * a0 + bb * a1 + n0 * u, v1 = s * bb * a0 + (s + n1 * n1 * w) * a1 + n1 * u, v2 = -s * n0 * a0 - n1 * a1 + n2 * u;
+        const t = v1 < 0 ? Math.min(1.1, oy / -v1) : 1.1; ao += Math.min(t, T0(ox, oy, oz, v0, v1, v2, 1.1, true)) / 1.1;
+      }
+      ao = Math.max(0, ao / 5) ** 1.3; const cr = .8 + .2 * crack;
+      // the cleft as a lamp
+      let sky = 0;
+      for (let k = 0; k < 5; k++) { const s = SKYP[k], a0 = s[0] + (r() - .5) * .2 - ox, a1 = s[1] + (r() - .5) * .6 - oy, a2 = s[2] - oz, L2 = a0 * a0 + a1 * a1 + a2 * a2, L = Math.sqrt(L2), c = (a0 * n0 + a1 * n1 + a2 * n2) / L; if (c > 0 && free(ox, oy, oz, a0 / L, a1 / L, a2 / L, L)) sky += c / (1.2 + L2); }
+      // the light itself, straight through the gap
+      let key = 0; const kl = n0 * LD[0] + n1 * LD[1] + n2 * LD[2];
+      if (kl > 0) { for (let k = 0; k < 4; k++) if (inBeam(ox, oy, oz, ((k & 1) + r() - 1) * .03, ((k >> 1) + r() - 1) * .03)) key += kl / 4; }
+      // what the lit floor sends back up, and the disc's own quiet light
+      let pool = 0, disc = 0;
+      for (let k = 0; k < 3; k++) { const a0 = POOL[0] + (k - 1 + r() - .5) * .45 - ox, a1 = POOL[1] - oy, a2 = POOL[2] + (r() - .5) * 1.2 - oz, L2 = a0 * a0 + a1 * a1 + a2 * a2, L = Math.sqrt(L2), c = (a0 * n0 + a1 * n1 + a2 * n2) / L * .85 + .15; if (c > 0 && free(ox, oy, oz, a0 / L, a1 / L, a2 / L, L)) pool += c / (3 + 3 * L2); }
+      { const a0 = DISC[0] + (r() - .5) * .2 - ox, a1 = DISC[1] + (r() - .5) * .2 - oy, a2 = DISC[2] - oz, L2 = a0 * a0 + a1 * a1 + a2 * a2, L = Math.sqrt(L2), c = (a0 * n0 + a1 * n1 + a2 * n2) / L; if (c > 0 && free(ox, oy, oz, a0 / L, a1 / L, a2 / L, L)) disc = c / (.6 + L2); }
+      // granite: warm and grey masses, dark varnish in streaks, mica and feldspar
+      const st = noise(x * 1.3 + 4, y * .5, z * 1.3), mo = noise(x * 3.1, y * 3.1, z * 3.1 + 8), sk = noise(x * 48, y * 48, z * 48), sp = r();
+      let al = cr * tone * (.92 + .22 * mo + .16 * sk - .3 * c01(st * 2 - .35)); if (sp < .045) al *= .55; else if (sp > .97) al *= 1.35;
+      const kr = c01(.35 + .5 * red + .5 * st), A0 = al * mix(.36, .47, kr), A1 = al * mix(.35, .365, kr), A2 = al * mix(.36, .285, kr);
+      const put = (g, a, b, c) => { const D = g.data, dt = r() - .5; D[i4] = enc[Math.min(4095, a * A0 * 682.6 | 0)] + dt; D[i4 + 1] = enc[Math.min(4095, b * A1 * 682.6 | 0)] + dt; D[i4 + 2] = enc[Math.min(4095, c * A2 * 682.6 | 0)] + dt; D[i4 + 3] = 255; };
+      const am = .006 + .02 * ao;
+      put(img[0], .7 * am + .5 * sky + .46 * disc, .9 * am + .72 * sky + .275 * disc, 1.55 * am + 1.28 * sky + .08 * disc);
+      put(img[1], 3 * am + 5 * sky + 7 * key + 3.6 * pool, 2.1 * am + 3.6 * sky + 5.1 * key + 2.15 * pool, 1.4 * am + 1.9 * sky + 2.7 * key + .95 * pool);
+      put(img[2], 1.9 * am + 1.9 * sky + .5 * disc, 1.6 * am + 1.25 * sky + .32 * disc, 1.95 * am + 1.3 * sky + .15 * disc);
+    }
   }
-  ridge(HZ + 92, 22, .028, .4, rgb(lerp3(hexc('#07090e'), hexc('#211d27'), dawn)));
-  if (glare > 0) { // the light: white at its heart, gold toward the edges of the cleft
-    q = g.createRadialGradient(SC[0], SC[1] - 60, 10, SC[0], SC[1], 340);
-    q.addColorStop(0, `rgba(255,250,232,${Math.min(1, glare * 1.15)})`); q.addColorStop(.5, `rgba(255,228,170,${Math.min(1, glare)})`); q.addColorStop(1, `rgba(255,200,120,${glare * .9})`);
-    g.globalCompositeOperation = 'lighter'; g.fillStyle = q; g.fillRect(200, 40, 220, 600); g.globalCompositeOperation = 'source-over';
+  // the outlines: where one stone ends before another, each pixel takes the mean of its neighbours
+  const far = (a, b) => Math.abs(dep[a] - dep[b]) > .035 * Math.min(dep[a], dep[b]);
+  for (const im of img) {
+    const D = im.data, src = D.slice();
+    yield;
+    for (let y = 1; y < BH - 1; y++) for (let x = 1; x < BW - 1; x++) {
+      if (x === 1) yield;
+      const i = y * BW + x; if (!(far(i, i + 1) || far(i, i - 1) || far(i, i + BW) || far(i, i - BW))) continue;
+      let a = 0, b = 0, c = 0, d = 0; for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { const w = (j ? 1 : 2) * (k ? 1 : 2), n = (i + j * BW + k) * 4, al = src[n + 3] * w; a += src[n] * al; b += src[n + 1] * al; c += src[n + 2] * al; d += al; }
+      if (d) { const n = i * 4; D[n] = a / d; D[n + 1] = b / d; D[n + 2] = c / d; D[n + 3] = d / 16; }
+    }
   }
-  g.restore();
+  if (near) return img;
+  // the lit air: along each line of sight, how much of it stands in the light
+  const aw = Math.ceil(BW / Math.max(1, q * 5)), ah = Math.ceil(BH / Math.max(1, q * 5)), ag = new ImageData(aw, ah), NA = 22;
+  for (let py = 0; py < ah; py++) {
+    for (let px = 0; px < aw; px++) {
+      if (!(px & 31)) yield;
+      const bx = Math.min(BW - 1, (px + .5) / aw * BW | 0), by = Math.min(BH - 1, (py + .5) / ah * BH | 0);
+      const d0 = ((px + .5) / aw * W - C.cx) / C.F, d1 = (C.cy - (py + .5) / ah * H) / C.F, l = Math.hypot(d0, d1, 1), T = Math.min(dep[by * BW + bx], 7.4 * l);
+      let s = 0;
+      for (let k = 0; k < NA; k++) { const u = 1.6 + (T - 1.6) * (k + r()) / NA, x = d0 / l * u, y = C.y + d1 / l * u, z = C.z + u / l; if (inBeam(x, y, z)) s += (T - 1.6) / NA * (.8 + 1.1 * Math.exp(-Math.hypot(x - CLEFT[0], y - CLEFT[1], z - CLEFT[2]) / 1.7)); }
+      const i4 = (py * aw + px) * 4; ag.data[i4] = 255; ag.data[i4 + 1] = 214; ag.data[i4 + 2] = 140; ag.data[i4 + 3] = 255 * (1 - Math.exp(-1.15 * s));
+    }
+  }
+  return [...img, ag];
 }
+return { gen, camOf, cast, CAVE, NEARW, NEARP, CLEFT, LD, MAN };
+}
+const { gen, camOf, cast, CAVE, NEARW, NEARP, CLEFT, LD, MAN } = quarry(TAU, c01, mix);
+let bench = null; // the Worker's address, made once
+const worker = () => {
+  bench = bench || URL.createObjectURL(new Blob([`const Q = (${quarry})(Math.PI * 2, ${c01}, ${mix});
+onmessage = ({ data: [W, H, q, near] }) => {
+  const C = Q.camOf(W, H), g = Q.cast(W, H, q, C, near ? (C.tall ? Q.NEARP : Q.NEARW) : Q.CAVE, near); let s; do s = g.next(); while (!s.done);
+  postMessage(s.value, s.value.map((i) => i.data.buffer));
+};`], { type: 'text/javascript' }));
+  return new Worker(bench);
+};
+
+// ---------- the night outside ----------
+const STARS = (() => { const r = gen(4051); return Array.from({ length: 1500 }, () => { const m = r() ** 3; return { R: .75 + r() * .7, a: Math.PI + (r() - .5) * 1.9, r: .5 + 1.15 * m, al: .45 + .55 * r(), sp: .5 + r() * 2, ph: r() * TAU, c: r() < .16 ? '255,214,170' : '232,237,255' }; }); })();
+const LAMPS = (() => { const r = gen(612); return Array.from({ length: 60 }, () => { const a = r() * TAU, q = Math.sqrt(r()); return { x: -.425 + Math.cos(a) * q * .07, y: -.062 + Math.sin(a) * q * .014, a: .4 + r() * .6, ph: r() * TAU, r: .55 + r() * .7 }; }); })();
+const RIDGE = [ // crest over the horizon and its swell, in units of the focal length; night then dawn colours of crest and foot
+  [.026, .022, 13, 1.2, [22, 30, 50], [30, 40, 64], [126, 96, 116], [196, 134, 118]], [.002, .02, 19, 3.4, [15, 21, 37], [24, 33, 54], [84, 68, 96], [150, 106, 112]],
+  [-.028, .012, 24, 5.2, [9, 13, 24], [19, 26, 42], [50, 43, 66], [104, 80, 94]], [-.092, .022, 15, .6, [4, 6, 11], [8, 11, 19], [24, 21, 32], [46, 38, 50]],
+];
+function outside(c, C, p, t, dawn, glare) {
+  const F = C.F, X = (u) => C.cx + u * F, Y = (v) => C.cy - v * F, x0 = X(-.74), x1 = X(-.27), y0 = Y(.66), y1 = Y(-.2);
+  c.save(); c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip();
+  let g = c.createLinearGradient(0, Y(.6), 0, Y(-.02));
+  g.addColorStop(0, rgb(mixc([3, 5, 13], [24, 38, 78], dawn))); g.addColorStop(.5, rgb(mixc([7, 12, 27], [66, 78, 124], dawn))); g.addColorStop(.8, rgb(mixc([14, 22, 43], [176, 128, 136], dawn))); g.addColorStop(1, rgb(mixc([26, 37, 64], [246, 184, 128], dawn)));
+  c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  const sa = (1 - smooth(seg(dawn, .15, .85))) * (1 - glare), rot = (p - .5) * .5;
+  if (sa > .01) for (const s of STARS) {
+    const a = s.a + rot, u = .5 + s.R * Math.cos(a), v = .75 + s.R * Math.sin(a) * .9; // they wheel about a pole high on the right
+    if (u < -.74 || u > -.27 || v < .01 || v > .66) continue;
+    c.fillStyle = `rgba(${s.c},${(s.al * sa * (.75 + .25 * Math.sin(t * s.sp + s.ph)) * c01(v * 9)).toFixed(3)})`; c.beginPath(); c.arc(X(u), Y(v), s.r * F / 900, 0, TAU); c.fill();
+  }
+  RIDGE.forEach(([h, amp, f, ph, n0, n1, d0, d1], i) => {
+    c.beginPath(); c.moveTo(x0, y1);
+    for (let u = -.74; u <= -.265; u += .004) c.lineTo(X(u), Y(h + amp * (.55 * Math.sin(u * f + ph) + .3 * Math.sin(u * f * 2.3 + ph * 2) + .15 * Math.sin(u * f * 6.1 + ph)) + .003 * Math.sin(u * 160 + i)));
+    c.lineTo(x1, y1); c.closePath();
+    g = c.createLinearGradient(0, Y(h + amp), 0, Y(h - .055)); g.addColorStop(0, rgb(mixc(n0, d0, dawn))); g.addColorStop(1, rgb(mixc(n1, d1, dawn))); c.fillStyle = g; c.fill();
+    const la = (1 - .75 * dawn) * (1 - glare);
+    if (i !== 2 || la < .02) return;
+    c.globalCompositeOperation = 'lighter'; // Mecca in its valley, far below
+    const q = .1 * F, w = c.createRadialGradient(0, 0, 0, 0, 0, q); w.addColorStop(0, `rgba(255,176,92,${.3 * la})`); w.addColorStop(1, 'rgba(255,176,92,0)');
+    c.save(); c.translate(X(-.425), Y(-.06)); c.scale(1, .28); c.fillStyle = w; c.fillRect(-q, -q, q * 2, q * 2); c.restore();
+    for (const s of LAMPS) { c.fillStyle = `rgba(255,205,130,${(s.a * la * (.75 + .25 * Math.sin(t * 1.7 + s.ph))).toFixed(3)})`; c.beginPath(); c.arc(X(s.x), Y(s.y), s.r * F / 900, 0, TAU); c.fill(); }
+    c.globalCompositeOperation = 'source-over';
+  });
+  if (glare > .003) { // the light, whitest at its heart
+    const q = c.createRadialGradient(X(-.43), Y(.1), 0, X(-.43), Y(.1), F * .46);
+    q.addColorStop(0, `rgba(255,253,244,${Math.min(1, glare * 1.15)})`); q.addColorStop(.35, `rgba(255,240,200,${Math.min(1, glare * 1.06)})`); q.addColorStop(1, `rgba(246,190,104,${glare})`);
+    c.globalCompositeOperation = 'lighter'; c.fillStyle = q; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  }
+  c.restore();
+}
+
+const MOTES = (() => { const r = gen(88); return Array.from({ length: 150 }, () => [r(), r() - .5, r() - .5, r(), r()]); })();
 
 S.iqra = {
-  init(el, st) { st.cv = el.querySelector('.cv'); st.g = st.cv.getContext('2d'); },
+  init(el, st) {
+    st.cv = el.querySelector('.cv'); st.ctx = st.cv.getContext('2d');
+    st.bloom = sprite([[0, 'rgba(255,246,222,1)'], [.12, 'rgba(255,230,172,.5)'], [.34, 'rgba(250,206,124,.15)'], [.65, 'rgba(243,190,100,.035)'], [1, 'rgba(243,190,100,0)']], 256);
+    st.mote = sprite([[0, 'rgba(255,246,220,1)'], [.3, 'rgba(255,232,180,.55)'], [1, 'rgba(255,220,150,0)']], 32);
+    st.man = mk(1, 1); st.wave = mk(1, 1);
+  },
+  build(el, st, W, H) {
+    st.stop?.(); st.key = `${W}x${H}`; st.n = 0;
+    const none = mk(1, 1), rock = mk(1, 256), g = rock.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 256), C = camOf(W, H);
+    [[0, '#17161a'], [.55, '#28231f'], [.8, '#33291f'], [1, '#1f1a18']].forEach(([o, s]) => q.addColorStop(o, s)); g.fillStyle = q; g.fillRect(0, 0, 1, 256);
+    st.cave = { layers: [rock, rock, rock], air: none }; st.near = { layers: [none, none, none] };
+
+    // three passes, each the cave and then the near boulders; one small task at a time, with room for a frame between
+    const todo = [3e4, 1.8e5, C.tall ? 6.5e5 : 9e5].flatMap((n) => { const k = Math.min(1, Math.sqrt(n / (W * H))); return [[W, H, k, 0], [W, H, k * .75, 1]]; });
+    let wk = null, timer = 0, watch = 0, live = true, cave = null;
+    const later = (f) => { if (live) timer = setTimeout(f, st.n > 1 ? 12 : 0); }; // a page that draws one still has no frames to make room for
+    st.stop = () => { live = false; clearTimeout(timer); clearTimeout(watch); wk?.terminate(); wk = null; };
+    const hang = (im) => { // the raw pixels onto canvases, one still per task
+      const L = [], near = todo[0][3];
+      const one = () => {
+        const i = im[L.length], c = mk(i.width, i.height); c.getContext('2d').putImageData(i, 0, 0); L.push(c);
+        if (L.length < im.length) return later(one);
+        if (!near) { // the air is halved and grown again: the grain of the samples goes
+          let air = L.pop(); const { width: w, height: h } = air;
+          for (const k of [.5, 1]) { const c2 = mk(w * k, h * k), g2 = c2.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.drawImage(air, 0, 0, c2.width, c2.height); air = c2; }
+          cave = { layers: L, air };
+        } else { st.cave = cave; st.near = { layers: L }; S.iqra.frame(st.p, st.t, el, st); st.n--; }
+        todo.shift(); if (todo.length) later(step); else st.stop();
+      };
+      later(one);
+    };
+    const step = () => {
+      if (wk) return wk.postMessage(todo[0]);
+      const [, , k, near] = todo[0], job = cast(W, H, k, C, near ? (C.tall ? NEARP : NEARW) : CAVE, near);
+      const slice = () => { const t0 = performance.now(); let s; do s = job.next(); while (!s.done && performance.now() - t0 < (st.n > 1 ? 4 : 7)); if (s.done) hang(s.value); else later(slice); };
+      later(slice);
+    };
+    const here = () => { if (!wk) return; wk.terminate(); wk = null; clearTimeout(timer); clearTimeout(watch); step(); };
+    try { wk = worker(); wk.onmessage = (e) => { clearTimeout(watch); if (wk) hang(e.data); }; wk.onerror = (e) => { e.preventDefault(); here(); }; watch = setTimeout(here, 3000); } catch { wk = null; }
+    later(step);
+  },
   frame(p, t, el, st) {
-    const cv = st.cv;
-    fit(cv);
-    const w = cv.clientWidth, h = cv.clientHeight;
-    if (w < 2 || h < 2) return;
-    const g = st.g, d = cv.width / w, C = camOf(w, h);
-    if (st.key !== `${w}x${h}x${d}`) build(st, w, h, d, C);
+    const cv = st.cv; fit(cv);
+    const c = st.ctx, W = cv.width, H = cv.height, dpr = W / (cv.clientWidth || W);
+    if (W < 4 || H < 4) return;
+    st.p = p; st.t = t; st.n++;
+    if (st.key !== `${W}x${H}`) S.iqra.build(el, st, W, H);
+    const C = camOf(W, H), tall = C.tall, F = C.F;
 
     // the timeline
     const lin = smooth(seg(p, .225, .37)), dawn = smooth(seg(p, .72, 1.02)), settle = smooth(seg(p, .72, .88));
@@ -240,98 +324,74 @@ S.iqra = {
       if (u > -.25 && u < 1) pulse += u < 0 ? smooth((u + .25) / .25) : (1 - u) ** 2;
       steps += smooth(seg(p, k - .01, k + .03));
     });
-    const glare = Math.min(1, lin * (1 - settle) + .4 * pulse * (1 - settle)); // the cleft ablaze
-    const miracle = Math.min(1, lin * (1 - .72 * settle) + .4 * pulse * (1 - settle)); // the light inside the cave
-    const lit = c01(.5 * lin + .04 * steps + .06 * dawn * lin);
-    const z = 1 + .07 * ease.io(seg(p, 0, 1)), fx = C.ox + PRO.x * C.s, fy = C.oy + 600 * C.s;
-    const V = () => g.setTransform(d * z * C.s, 0, 0, d * z * C.s, d * (fx + (C.ox - fx) * z), d * (fy + (C.oy - fy) * z));
+    const glare = Math.min(1, lin * (1 - settle)); // the cleft ablaze
+    const air = Math.min(1, lin * (.55 + .03 * steps) * (1 - .62 * settle) + .4 * pulse); // the shaft
+    const lit = c01(lin * (.8 + .03 * steps) * (1 - .42 * settle) + .16 * pulse), dK = .5 * dawn;
 
-    g.setTransform(d, 0, 0, d, 0, 0);
-    g.fillStyle = '#050608'; g.fillRect(0, 0, w, h);
-    V(); sky(g, p, t, dawn, glare);
-    g.setTransform(d * z, 0, 0, d * z, d * (fx - fx * z), d * (fy - fy * z));
-    g.drawImage(st.rk[0], 0, 0, w, h);
-    if (lit > .003) { g.globalAlpha = lit; g.drawImage(st.rk[1], 0, 0, w, h); g.globalAlpha = 1; }
-    V();
+    // the slow step in: the night outside holds still, the near boulders pass the eye
+    const push = ease.io(seg(p, 0, 1)), z = 1 + .075 * push, pj = (x, y, d) => [C.cx + x * F / (d - C.z), C.cy + (C.y - y) * F / (d - C.z)];
+    const man = pj(MAN.x, 0, MAN.z), h = MAN.h * F / (MAN.z - C.z), fx = man[0], fy = man[1] - h * .3;
+    const view = (k) => c.setTransform(k, 0, 0, k, fx * (1 - k), fy * (1 - k));
+    const still = (k, L, a, b) => { view(k); c.drawImage(L[0], 0, 0, W, H); if (a > .003) { c.globalAlpha = a; c.drawImage(L[1], 0, 0, W, H); } if (b > .003) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = b; c.drawImage(L[2], 0, 0, W, H); c.globalCompositeOperation = 'source-over'; } c.globalAlpha = 1; };
 
-    // the light inside: a bloom about the cleft, the beam onto him, the pool on the floor, a wave per verse
-    g.globalCompositeOperation = 'lighter';
-    if (miracle > .002) {
-      const bl = Math.max(glare, miracle * .4);
-      let q = g.createRadialGradient(SC[0], SC[1], 20, SC[0], SC[1], 620);
-      q.addColorStop(0, `rgba(255,228,170,${.42 * bl})`); q.addColorStop(.35, `rgba(255,210,140,${.14 * bl})`); q.addColorStop(1, 'rgba(255,200,130,0)');
-      g.fillStyle = q; g.fillRect(SC[0] - 620, SC[1] - 620, 1240, 1240);
-      const A = [262, 200], B = [380, 410], Cc = [540, 910], Dd = [1010, 862]; // the beam, from the cleft down onto him
-      q = g.createLinearGradient(330, 300, 760, 890);
-      q.addColorStop(0, `rgba(255,236,190,${.3 * miracle})`); q.addColorStop(.6, `rgba(255,222,165,${.14 * miracle})`); q.addColorStop(1, `rgba(255,214,150,${.05 * miracle})`);
-      g.fillStyle = q;
-      for (let i = 0; i < 8; i++) {
-        const f = i / 8, m = (a, b) => [a[0] + (b[0] - a[0]) * f * .5, a[1] + (b[1] - a[1]) * f * .5];
-        const a = m(A, B), b = m(B, A), c = m(Cc, Dd), e = m(Dd, Cc);
-        g.globalAlpha = .2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(e[0], e[1]); g.lineTo(c[0], c[1]); g.closePath(); g.fill();
-      }
-      for (let i = 0; i < 7; i++) { // shafts within the beam, breathing slowly
-        const f = (i + .5) / 7, a0 = [mix(A[0], B[0], f), mix(A[1], B[1], f)], a1 = [mix(Cc[0], Dd[0], f), mix(Cc[1], Dd[1], f)], wd = 5 + 9 * ((i * 7) % 3);
-        g.globalAlpha = .45 + .35 * Math.sin(t * .4 + i * 2.1);
-        g.beginPath(); g.moveTo(a0[0] - wd * .4, a0[1]); g.lineTo(a0[0] + wd * .4, a0[1]); g.lineTo(a1[0] + wd * 3, a1[1]); g.lineTo(a1[0] - wd * 3, a1[1]); g.closePath(); g.fill();
-      }
-      g.globalAlpha = 1;
-    }
-    const pool = .3 * lit + .5 * miracle;
-    if (pool > .003) {
-      g.save(); g.translate(PRO.x - 40, PRO.y + 4); g.scale(1, .2);
-      const q = g.createRadialGradient(0, 0, 0, 0, 0, 380); q.addColorStop(0, `rgba(255,220,160,${.5 * pool})`); q.addColorStop(1, 'rgba(255,220,160,0)');
-      g.fillStyle = q; g.fillRect(-380, -380, 760, 760); g.restore();
-    }
-    PK.forEach((k) => { // the wave: a ring of light out of the cleft, over the rock and past him
-      const u = seg(p, k - .004, k + .05);
-      if (u <= 0 || u >= 1) return;
-      const r = 60 + 1500 * ease.out(u), a = .28 * Math.sin(Math.PI * u) * (1 - u * .5), rr = r + 120;
-      const q = g.createRadialGradient(SC[0], SC[1], 0, SC[0], SC[1], rr);
-      q.addColorStop(Math.max(0, (r - 140) / rr), 'rgba(255,220,160,0)'); q.addColorStop(r / rr, `rgba(255,226,170,${a})`); q.addColorStop(1, 'rgba(255,220,160,0)');
-      g.fillStyle = q; g.fillRect(SC[0] - rr, SC[1] - rr, rr * 2, rr * 2);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    c.fillStyle = '#040508'; c.fillRect(0, 0, W, H);
+    view(1 + .03 * push); outside(c, C, p, t, dawn, glare);
+    still(z, st.cave.layers, lit, dK);
+
+    // each verse sends its light out of the cleft over the rock: the lit cave, seen through a widening ring
+    const cl = pj(...CLEFT);
+    PK.forEach((k) => {
+      const u = seg(p, k - .006, k + .05); if (u <= 0 || u >= 1) return;
+      const w = W >> 2, hh = H >> 2, s = w / W, R = F * (.12 + 1.5 * ease.out(u)) * s, q = st.wave; if (q.width !== w || q.height !== hh) { q.width = w; q.height = hh; }
+      const g = q.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(st.cave.layers[1], 0, 0, w, hh); g.globalCompositeOperation = 'destination-in';
+      const gr = g.createRadialGradient(cl[0] * s, cl[1] * s, Math.max(0, R - F * .34 * s), cl[0] * s, cl[1] * s, R + F * .1 * s);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.72, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, hh);
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = .75 * Math.sin(Math.PI * u) ** .7 * (1 - .4 * u); c.drawImage(q, 0, 0, W, H); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     });
-    g.globalCompositeOperation = 'source-over';
 
-    // the Prophet ﷺ, seated, and his shadow thrown away from the cleft
-    if (lit > .02) {
-      g.save(); g.translate(PRO.x + 150, PRO.y + 2); g.scale(1, .12);
-      const q = g.createRadialGradient(0, 0, 0, 0, 0, 260); q.addColorStop(0, `rgba(0,0,0,${.55 * lit})`); q.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = q; g.fillRect(-260, -260, 520, 520); g.restore();
-    }
-    const amb = .2 + .58 * lit, o = { who: 'prophet', pose: 'sit', x: PRO.x, y: PRO.y, h: PRO.h, t, amb, glow: .95 - .4 * lit, seed: 2, };
-    const hd = Holy.head(o);
-    g.globalCompositeOperation = 'lighter'; // the disc's own quiet light on the dark rock, before the light comes
-    let q = g.createRadialGradient(hd.x, hd.y, hd.r, hd.x, hd.y, hd.r * 11);
-    q.addColorStop(0, `rgba(255,214,150,${.16 * (1 - lit * .6)})`); q.addColorStop(1, 'rgba(255,214,150,0)');
-    g.fillStyle = q; g.fillRect(hd.x - hd.r * 11, hd.y - hd.r * 11, hd.r * 22, hd.r * 22);
-    g.globalCompositeOperation = 'source-over';
-    Holy.draw(g, o);
-    if (miracle > .01) { // the beam's light on his left side
-      g.globalCompositeOperation = 'lighter';
-      q = g.createRadialGradient(PRO.x - 120, PRO.y - 260, 10, PRO.x - 120, PRO.y - 260, 330);
-      q.addColorStop(0, `rgba(255,226,170,${.16 * miracle})`); q.addColorStop(1, 'rgba(255,226,170,0)');
-      g.fillStyle = q; g.fillRect(PRO.x - 450, PRO.y - 590, 660, 660);
-      g.globalCompositeOperation = 'source-over';
-    }
+    // the air: the bloom at the cleft, the shaft; two thirds of it behind him, the rest before
+    const glow = (im, x, y, rx, ry, a) => { if (a < .004) return; c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, a); c.drawImage(im, x, y, rx, ry); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; };
+    const spot = (x, y, r, a, sy = 1) => glow(st.bloom, x - r, y - r * sy, r * 2, r * 2 * sy, a);
+    glow(st.cave.air, 0, 0, W, H, air * .75);
+    spot(cl[0], cl[1], F * .62, .36 * glare + .2 * pulse, 1.35);
 
-    // motes adrift in the beam
-    const ma = Math.min(1, miracle * 1.3 + lit * .25);
+    // the Prophet ﷺ, seated: the soft shade under him, then the figure, taking the light from the side of the cleft
+    c.save(); c.translate(man[0] + h * .05, man[1] - h * .005); c.scale(1, .17);
+    let gr = c.createRadialGradient(0, 0, h * .1, 0, 0, h * .5); gr.addColorStop(0, 'rgba(0,0,0,.72)'); gr.addColorStop(.55, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = gr; c.fillRect(-h * .5, -h * .5, h, h); c.restore();
+    const q = st.man, n = Math.ceil(h * 1.02); if (q.width !== n) q.width = q.height = n;
+    const g = q.getContext('2d'), o = { who: 'prophet', pose: 'sit', x: n / 2, y: n * .86, h, t, amb: .3 + .45 * lit + .12 * dawn, glow: 0, seed: 2 }, hd = Holy.head(o);
+    spot(man[0] + hd.x - o.x, man[1] + hd.y - o.y, h * .62, .34 - .12 * lit);
+    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, n, n); Holy.draw(g, o);
+    g.globalCompositeOperation = 'source-atop';
+    [[-.27, `rgba(255,222,160,${.5 * lit})`, 'rgba(255,222,160,0)'], [.29, `rgba(3,5,10,${.3 + .4 * lit})`, 'rgba(3,5,10,0)']].forEach(([dx, a, b]) => { // the cloak only; the disc and the veil keep their own light
+      const x = o.x + dx * h, y = o.y - .1 * h; gr = g.createRadialGradient(x, y, 0, x, y, h * .3); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, n, n);
+    });
+    c.drawImage(q, man[0] - o.x, man[1] - o.y);
+    glow(st.cave.air, 0, 0, W, H, air * .3);
+
+    // motes adrift down the shaft
+    const ma = Math.min(1, air * 1.3 + lit * .2);
     if (ma > .01) {
-      g.globalCompositeOperation = 'lighter';
-      for (const m of MOTES) {
-        const u = (m.u + t * m.sp + p * .6) % 1, x = mix(320, 780, u) + m.v * mix(90, 380, u) + Math.sin(t * .7 + m.ph) * 8, y = mix(300, 880, u) + Math.cos(t * .5 + m.ph) * 6;
-        const a = ma * (.25 + .5 * Math.sin(t * 1.3 + m.ph) ** 2) * Math.sin(Math.PI * u);
-        g.fillStyle = `rgba(255,230,180,${a})`; g.beginPath(); g.arc(x, y, m.r, 0, TAU); g.fill();
+      c.globalCompositeOperation = 'lighter';
+      for (const [a, b, d, e, f] of MOTES) {
+        const u = (a + t * (.006 + .012 * e) + p * .5) % 1, s = u * 4.6, k = .35 + .25 * u, m = pj(CLEFT[0] - LD[0] * s + b * k * 1.6 + Math.sin(t * .5 + e * 30) * .05, CLEFT[1] - LD[1] * s + d * 2.6 * (1 - .45 * u) + Math.cos(t * .4 + f * 30) * .05, CLEFT[2] - LD[2] * s + b * .5);
+        const r = (1 + 2.4 * f * f) * dpr * (1 + u); c.globalAlpha = ma * (.25 + .6 * Math.sin(t * 1.1 + e * 40) ** 2) * Math.sin(Math.PI * u); c.drawImage(st.mote, m[0] - r, m[1] - r, r * 2, r * 2);
       }
-      g.globalCompositeOperation = 'source-over';
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     }
+    still(1 + .17 * push, st.near.layers, lit * .55, dK * .6);
 
-    // the dark of the cave closes in at the edges
-    g.setTransform(d, 0, 0, d, 0, 0);
-    q = g.createRadialGradient(w * (C.wide ? .36 : .5), h * (C.wide ? .55 : .72), Math.min(w, h) * .2, w * .5, h * .5, Math.max(w, h) * .85);
-    q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, `rgba(0,0,0,${.7 - .25 * lit})`);
-    g.fillStyle = q; g.fillRect(0, 0, w, h);
+    // the frame: the dark closing in, a deeper corner behind the words, a fine grain
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    gr = c.createRadialGradient(W * (tall ? .5 : .38), H * (tall ? .74 : .56), Math.min(W, H) * .35, W * .5, H * .5, Math.max(W, H) * .8);
+    gr.addColorStop(0, 'rgba(2,3,6,0)'); gr.addColorStop(1, 'rgba(2,3,6,.62)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    if (tall) { gr = c.createLinearGradient(0, 0, 0, H * .5); gr.addColorStop(0, 'rgba(5,5,8,.8)'); gr.addColorStop(.6, 'rgba(5,5,8,.5)'); gr.addColorStop(1, 'rgba(5,5,8,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H * .5); }
+    else { gr = c.createLinearGradient(W, 0, W * .5, 0); gr.addColorStop(0, `rgba(5,5,8,${.35 + .2 * lit})`); gr.addColorStop(1, 'rgba(5,5,8,0)'); c.fillStyle = gr; c.fillRect(W * .5, 0, W * .5, H); }
+    st.pat = st.pat || c.createPattern(grainTile(), 'repeat');
+    c.globalCompositeOperation = 'overlay'; c.globalAlpha = .09; c.fillStyle = st.pat; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
   },
 };
 })();
