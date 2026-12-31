@@ -3,8 +3,15 @@
 // puts its note on top, in both languages, written for the people who read the site: what they can now see or do, in
 // plain words, with no names in it. `node scenes/notes.js` checks that the two are in step; dev/build.py runs it and
 // refuses to build when they are not.
-const VER = '1.0.3';
+const VER = '1.0.4';
 const NOTES = [
+  ['1.0.4', '2027-01-01', {
+    ar: ['ثمانية مشاهد رُسمت من جديد لوحاتٍ فيها ضوء وعمق: الغلاف، والنسب في فصل «النور في الأصلاب»، واليُتم والكفالة، وأولاده في فصل «خديجة»، وغار حراء في فصل «حراء والمبعث»، والإسراء والمعراج، والمؤاخاة، والأئمّة الاثنا عشر.',
+      'الغلاف صار جبل النور ليلاً بصخره وظلاله: الغار مضاء قرب القمّة، ومصابيح مكة في الوادي تحته.',
+      'النسب صار شجرة عظيمة: تصعد الأسماء في جذعها من عدنان إلى اسمه صلى الله عليه وآله، وتورق أغصانها ثم تُزهر مع صعود النور.'],
+    en: ['Eight scenes are painted anew as pictures with light and depth: the cover, his lineage in the chapter on the Light in the Loins, Orphanhood and Guardianship, his children in the chapter on Khadija, the cave of Hira in the chapter "Hira and the Mission", the Night Journey and the Ascension, the Pact of Brotherhood, and the twelve Imams.',
+      'The cover is now Mount Nur by night, in rock and shadow: the cave is lit near the summit, and the lamps of Mecca lie in the valley below.',
+      'His lineage is now a great tree: the names climb its trunk from Adnan to his own name, and its boughs come into leaf and then blossom as the light rises.'] }],
   ['1.0.3', '2026-12-30', {
     ar: ['للغلاف الآن ثلاث لوحات تتبدّل كل أربع عشرة ثانية: جبل النور في ليل مكة، وطريق الهجرة من الليل إلى الفجر، والقبّة الخضراء في المدينة.',
       'تحت كل لوحة آية من القرآن الكريم في رسول الله صلى الله عليه وآله.',
